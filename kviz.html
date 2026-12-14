@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija Tuzla - KVIZ</title>
+    <link rel="stylesheet" href="css/izgled.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html" class="active">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html" class="active">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Student Fun Zone</span>
+                <h1>KVIZ</h1>
+                <p>Dobrodošli u studentski kviz! Testirajte svoje znanje o HTML-u i osnovama weba. Odaberite tačan odgovor(e) za svako pitanje. Neki mogu imati više tačnih opcija!</p>
+            </div>
+            <section class="info-section">
+                <form id="kvizForma" style="display: flex; flex-direction: column; gap: 18px; max-width: 720px;">
+                    <div class="highlight-box">
+                        <h3>1. Šta je skraćenica HTML?</h3>
+                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="radio" name="q1" value="a"> Hyper Text Markup Language</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q1" value="b"> High Text Markdown Language</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q1" value="c"> HyperText Makeup Language</label>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>2. Koje se oznake koriste za izradu popisa u HTML-u?</h3>
+                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="checkbox" name="q2" value="ul"> &lt;ul&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q2" value="ol"> &lt;ol&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q2" value="li"> &lt;li&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q2" value="br"> &lt;br&gt;</label>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>3. Koja se oznaka koristi za umetanje slike?</h3>
+                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="radio" name="q3" value="image"> &lt;image&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q3" value="img"> &lt;img&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q3" value="src"> &lt;src&gt;</label>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>4. Koji od sljedećih su valjani HTML atributi?</h3>
+                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="checkbox" name="q4" value="href"> href</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q4" value="src"> src</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q4" value="bold"> bold</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q4" value="alt"> alt</label>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>5. Koji je ispravan način za stvaranje linkova u HTML-u?</h3>
+                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="radio" name="q5" value="a"> &lt;a url="example.com"&gt;Click&lt;/a&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q5" value="b"> &lt;a href="example.com"&gt;Click&lt;/a&gt;</label>
+                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q5" value="c"> &lt;link&gt;Click&lt;/link&gt;</label>
+                    </div>
+
+                    <button type="button" id="provjeriBtn" class="btn-primary">Provjerite odgovore</button>
+                </form>
+
+                <p id="kvizPoruka" class="form-status" style="margin-top: 16px;"></p>
+            </section>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <p>Created by Ajna | Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+    </footer>
+
+    <script>
+        function uzmiCekirane(ime) {
+            var polja = document.querySelectorAll('input[name="' + ime + '"]:checked');
+            var niz = [];
+            for (var i = 0; i < polja.length; i++) {
+                niz.push(polja[i].value);
+            }
+            return niz.sort().join(",");
+        }
+
+        document.getElementById("provjeriBtn").addEventListener("click", function() {
+            var bodovi = 0;
+
+            var q1 = document.querySelector('input[name="q1"]:checked');
+            if (q1 && q1.value === "a") bodovi++;
+
+            if (uzmiCekirane("q2") === "li,ol,ul") bodovi++;
+
+            var q3 = document.querySelector('input[name="q3"]:checked');
+            if (q3 && q3.value === "img") bodovi++;
+
+            if (uzmiCekirane("q4") === "alt,href,src") bodovi++;
+
+            var q5 = document.querySelector('input[name="q5"]:checked');
+            if (q5 && q5.value === "b") bodovi++;
+
+            document.getElementById("kvizPoruka").textContent = "Tačno odgovoreno na " + bodovi + " od 5 pitanja.";
+        });
+    </script>
+</body>
+</html>

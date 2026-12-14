@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija Tuzla - Bingo Challenge</title>
+    <link rel="stylesheet" href="css/izgled.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html" class="active">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html" class="active">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Student Fun Zone</span>
+                <h1>Bingo Challenge</h1>
+                <p>Pronađi nekoga ko ispunjava uslov u polju. Skupi 5 potpisa zaredom za BINGO. Svaka osoba može staviti inicijale na papir samo dva puta.</p>
+            </div>
+            <section class="info-section">
+                <h2>BINGO kartica</h2>
+                <table class="data-table" id="bingoTabela">
+                    <thead>
+                        <tr>
+                            <th>B</th>
+                            <th>I</th>
+                            <th>N</th>
+                            <th>G</th>
+                            <th>O</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Putovao je van zemlje.</td>
+                            <td>Letio je avionom.</td>
+                            <td>Ima više od troje braće i sestara.</td>
+                            <td>Ima pet ili više kućnih ljubimaca.</td>
+                            <td>Voli jesti kisele krastavce.</td>
+                        </tr>
+                        <tr>
+                            <td>Igra košarku.</td>
+                            <td>Voli Disney-eve crtane filmove.</td>
+                            <td>Voli crtati.</td>
+                            <td>Voli HTML.</td>
+                            <td>Zna roniti.</td>
+                        </tr>
+                        <tr>
+                            <td>Omiljena boja je narančasta.</td>
+                            <td>Ne voli plažu.</td>
+                            <td><strong>SLOBODAN PROSTOR</strong></td>
+                            <td>Dobar je u matematici.</td>
+                            <td>Nema kućne ljubimce.</td>
+                        </tr>
+                        <tr>
+                            <td>Ne voli čokoladu.</td>
+                            <td>Boji se pauka.</td>
+                            <td>Voli peći kolačiće.</td>
+                            <td>Svira instrument.</td>
+                            <td>Alergičan je na mačke ili pse.</td>
+                        </tr>
+                        <tr>
+                            <td>Slavi rođendan u oktobru.</td>
+                            <td>Voli jesti sir.</td>
+                            <td>Igra online igre.</td>
+                            <td>Ne voli pizzu.</td>
+                            <td>Voli pjevati.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" id="preuzmiPdfBtn" class="btn-primary">Preuzmi kao PDF</button>
+                    <span id="bingoPoruka" class="form-status"></span>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+    </footer>
+
+    <script>
+        var celije = document.querySelectorAll("#bingoTabela tbody td");
+        for (var i = 0; i < celije.length; i++) {
+            celije[i].style.cursor = "pointer";
+            celije[i].addEventListener("click", function() {
+                if (this.dataset.oznaceno === "da") {
+                    this.dataset.oznaceno = "ne";
+                    this.style.backgroundColor = "";
+                    this.style.color = "";
+                } else {
+                    this.dataset.oznaceno = "da";
+                    this.style.backgroundColor = "#fef2f2";
+                    this.style.color = "#7f1414";
+                }
+            });
+        }
+
+        document.getElementById("preuzmiPdfBtn").addEventListener("click", function() {
+            document.getElementById("bingoPoruka").textContent = "Opcija preuzimanja u PDF biće povezana sa izvozom na svim stranicama.";
+        });
+    </script>
+</body>
+</html>
