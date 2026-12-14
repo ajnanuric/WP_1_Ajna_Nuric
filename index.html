@@ -5,50 +5,74 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IPI Akademija - Početna</title>
     <link rel="stylesheet" href="css/izgled.css">
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <a href="index.html">IPI Akademija</a>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="active">O kursevima</a></li>
+                    <li><a href="popis.html">Popis kurseva</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
         </div>
-        <nav aria-label="Glavna navigacija">
-            <ul class="nav-list">
-                <li><a href="index.html">Početna</a></li>
-                <li><a href="popis.html">Popis kurseva</a></li>
-                <li><a href="raspored.html">Raspored kurseva</a></li>
-                <li class="dropdown">
-                    <a href="studentfunzone.html">Student Fun Zone</a>
-                    <ul class="dropdown-menu">
-                        <li><a href="bingo.html">Bingo</a></li>
-                        <li><a href="kviz.html">Kviz</a></li>
-                        <li><a href="kanban.html">Kanban ploča</a></li>
-                        <li><a href="visionboard.html">Visual Board</a></li>
-                        <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
-                        <li><a href="akvarijum.html">Akvarijum</a></li>
-                    </ul>
-                </li>
-                <li><a href="kontakt.html">Kontakt</a></li>
-            </ul>
-        </nav>
     </header>
 
-    <main>
-        <article>
-            <h1>Kursevi i akademski kutak — IPI Akademija</h1>
-            <p>
-                Dobro došli na prilagođenu studentsku verziju web stranice IPI Akademije u Tuzli,
-                rađenu u sklopu predmeta Web programiranje
-            </p>
-            <p>
-                Stranica objedinjuje pregled kurseva, informacije za studente i interaktivne
-                sekcije u okviru menija Student Fun Zone
-            </p>
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Akademska 2026/2027</span>
+                <h1>Kursevi iz područja ICT-a</h1>
+                <p>Internacionalna poslovno-informaciona akademija Tuzla — Visoka škola za savremeno poslovanje, informacione tehnologije i tržišne komunikacije.</p>
+            </div>
+
+            <section class="info-section">
+                <h2>O kursevima</h2>
+                <p>
+                    IPI akademija više od pet godina održava stručne kurseve iz područja informaciono-komunikacijskih tehnologija, namijenjene svima koji žele steći praktična i primjenjiva znanja.
+                </p>
+                <div class="course-highlights">
+                    <div class="highlight-box">
+                        <h3>Osnove računara i Interneta</h3>
+                        <p>Praktičan rad sa savremenim alatima i digitalnom komunikacijom.</p>
+                    </div>
+                    <div class="highlight-box">
+                        <h3>Web tehnologije</h3>
+                        <p>Izrada modernih web stranica i interaktivnih aplikacija (HTML5, CSS3, JS).</p>
+                    </div>
+                    <div class="highlight-box">
+                        <h3>Informatička sigurnost i Linux</h3>
+                        <p>Zaštita podataka, mreža i administracija operativnih sistema.</p>
+                    </div>
+                </div>
+                <p>
+                    Kursevi se održavaju u moderno opremljenim, klimatiziranim učionicama veličine 50m². Za studente, nastavnike i nezaposlene osobe osigurane su posebne pogodnosti i popusti. Za sve informacije obratite se na <strong>info@ipi-akademija.ba</strong>.
+                </p>
+            </section>
         </article>
     </main>
 
-    <footer>
-        <p>Internacionalna poslovno-informaciona akademija Tuzla</p>
+    <footer class="site-footer">
+        <p>&copy; 2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
     </footer>
 </body>
 </html>
