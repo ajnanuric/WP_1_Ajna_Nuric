@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija - Kontakt</title>
+    <link rel="stylesheet" href="css/izgled.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O kursevima</a></li>
+                    <li><a href="popis.html">Popis kurseva</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html" class="active">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Studentska služba i informacije</span>
+                <h1>Kontaktirajte nas</h1>
+                <p>Pošaljite upit za prijavu na kurseve ili dodatne informacije o nastavi na IPI Akademiji.</p>
+            </div>
+            <section class="info-section">
+                <h2>Kontakt forma</h2>
+                <p>Adresa: Kulina bana 2, 75000 Tuzla | E-mail: <strong>info@ipi-akademija.ba</strong></p>
+                <form id="kontaktForma" class="contact-form">
+                    <div class="form-group">
+                        <label for="ime">Ime i prezime</label>
+                        <input type="text" id="ime" required placeholder="Unesite ime i prezime">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail adresa</label>
+                        <input type="email" id="email" required placeholder="ime@primjer.ba">
+                    </div>
+                    <div class="form-group">
+                        <label for="kurs">Odaberite kurs</label>
+                        <select id="kurs">
+                            <option value="Osnove racunara">Osnove računara i Interneta</option>
+                            <option value="Web tehnologije">Web tehnologije</option>
+                            <option value="Informaticka sigurnost">Informatička sigurnost</option>
+                            <option value="Linux">Uvodni kurs iz Linuxa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="poruka">Poruka</label>
+                        <textarea id="poruka" rows="4" required placeholder="Vaše pitanje ili napomena..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Pošalji upit</button>
+                    <p id="statusPoruka" class="form-status"></p>
+                </form>
+            </section>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+    </footer>
+
+    <script>
+        document.getElementById("kontaktForma").addEventListener("submit", function(e) {
+            e.preventDefault();
+            var ime = document.getElementById("ime").value.trim();
+            document.getElementById("statusPoruka").textContent = "Hvala, " + ime + "! Vaš upit je uspješno evidentiran.";
+            this.reset();
+        });
+    </script>
+</body>
+</html>
