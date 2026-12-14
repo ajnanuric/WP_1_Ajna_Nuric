@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija Tuzla - Interaktivni Whiteboard</title>
+    <link rel="stylesheet" href="css/izgled.css">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        .wb-studio-frame {
+            background: linear-gradient(165deg, #f8fafc 0%, #eff6ff 55%, #fef2f2 100%);
+            border: 3px solid var(--accent-navy);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+        }
+
+        .wb-control-panel {
+            background-color: #ffffff;
+            border: 2px solid var(--accent-navy);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+            box-shadow: 4px 4px 0 rgba(185, 28, 28, 0.18);
+        }
+
+        .wb-panel-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .wb-tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wb-tool-label {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--accent-navy);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wb-mode-btn {
+            background-color: #f1f5f9;
+            color: var(--accent-navy);
+            border: 2px solid var(--accent-navy);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .wb-mode-btn:hover {
+            background-color: #dbeafe;
+            transform: translateY(-1px);
+        }
+
+        .wb-mode-btn.active {
+            background-color: var(--primary-red);
+            border-color: var(--accent-navy);
+            color: #ffffff;
+        }
+
+        .wb-palette-box {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            background-color: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .wb-color-picker {
+            width: 34px;
+            height: 28px;
+            padding: 0;
+            border: 2px solid var(--accent-navy);
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .wb-swatch-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1.5px var(--accent-navy);
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .wb-swatch-btn:hover {
+            transform: scale(1.14);
+        }
+
+        .wb-swatch-btn.selected {
+            box-shadow: 0 0 0 2.5px var(--primary-red);
+            transform: scale(1.12);
+        }
+
+        .wb-size-slider {
+            width: 96px;
+            accent-color: var(--primary-red);
+            cursor: pointer;
+        }
+
+        .wb-size-val {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--primary-red);
+            min-width: 32px;
+        }
+
+        .wb-canvas-wrap {
+            position: relative;
+            background-color: #ffffff;
+            border: 3px solid var(--primary-red);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 2px #eff6ff, 0 8px 18px rgba(15, 23, 42, 0.08);
+        }
+
+        .wb-canvas-ribbon {
+            background-color: var(--accent-navy);
+            color: #ffffff;
+            padding: 6px 14px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wb-canvas-ribbon span:last-child {
+            color: #fca5a5;
+        }
+
+        #whiteboardCanvas {
+            display: block;
+            width: 100%;
+            height: 440px;
+            cursor: crosshair;
+            touch-action: none;
+            background-color: #ffffff;
+            background-image: radial-gradient(rgba(30, 58, 138, 0.12) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+
+        .wb-export-row {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html" class="active">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html" class="active">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Student Fun Zone</span>
+                <h1>Interaktivni Whiteboard</h1>
+                <p>Birajte između olovke, hemijske, četke, markera i gumice te isprobajte paletu boja i izvoz ploče.</p>
+            </div>
+
+            <section class="info-section">
+                <div class="wb-studio-frame" id="wbCaptureArea">
+                    <div class="wb-control-panel">
+                        <div class="wb-panel-row">
+                            <div class="wb-tool-group" role="group" aria-label="Alati za crtanje">
+                                <button type="button" class="wb-mode-btn active" data-tool="olovka">Olovka</button>
+                                <button type="button" class="wb-mode-btn" data-tool="hemijska">Hemijska</button>
+                                <button type="button" class="wb-mode-btn" data-tool="cetka">Četka</button>
+                                <button type="button" class="wb-mode-btn" data-tool="marker">Marker</button>
+                                <button type="button" class="wb-mode-btn" data-tool="gumica">Briši</button>
+                            </div>
+
+                            <button type="button" id="wbClearBtn" class="btn-danger">Čista ploča</button>
+                        </div>
+
+                        <div class="wb-panel-row">
+                            <div class="wb-tool-group">
+                                <span class="wb-tool-label">Paleta boja:</span>
+                                <div class="wb-palette-box" aria-label="Paleta boja">
+                                    <button type="button" class="wb-swatch-btn selected" data-color="#1e3a8a" style="background-color: #1e3a8a;" title="Tamnoplava"></button>
+                                    <button type="button" class="wb-swatch-btn" data-color="#b91c1c" style="background-color: #b91c1c;" title="Tamnocrvena"></button>
+                                    <button type="button" class="wb-swatch-btn" data-color="#2563eb" style="background-color: #2563eb;" title="Kraljevsko plava"></button>
+                                    <button type="button" class="wb-swatch-btn" data-color="#ef4444" style="background-color: #ef4444;" title="Jarkocrvena"></button>
+                                    <button type="button" class="wb-swatch-btn" data-color="#0284c7" style="background-color: #0284c7;" title="Nebeskoplava"></button>
+                                    <button type="button" class="wb-swatch-btn" data-color="#7f1d1d" style="background-color: #7f1d1d;" title="Bordo"></button>
+                                    <button type="button" class="wb-swatch-btn" data-color="#0f172a" style="background-color: #0f172a;" title="Crna"></button>
+                                    <input type="color" id="wbColorInput" class="wb-color-picker" value="#1e3a8a" title="Prilagođena boja">
+                                </div>
+                            </div>
+
+                            <div class="wb-tool-group">
+                                <label class="wb-tool-label" for="wbSizeInput">
+                                    Veličina:
+                                    <input type="range" id="wbSizeInput" class="wb-size-slider" min="2" max="28" value="5">
+                                </label>
+                                <span id="wbSizeLabel" class="wb-size-val">5px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wb-canvas-wrap">
+                        <div class="wb-canvas-ribbon">
+                            <span>RADNO PLATNO</span>
+                            <span id="wbModeStatus">Alat: Olovka</span>
+                        </div>
+                        <canvas id="whiteboardCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="wb-export-row">
+                    <button type="button" id="savePngBtn" class="btn-secondary">Snimi kao PNG</button>
+                    <button type="button" id="savePdfBtn" class="btn-secondary">Snimi kao PDF</button>
+                    <button type="button" id="openMailBtn" class="btn-secondary">Pošalji mailom</button>
+                    <span id="wbPoruka" class="form-status"></span>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <div id="clearModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Očisti cijelu ploču?</h3>
+            <p>Sav crtež sa platna će biti obrisan.</p>
+            <div class="app-modal-actions">
+                <button type="button" id="clearYesBtn" class="btn-danger">Očisti</button>
+                <button type="button" id="clearNoBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mailModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Pošalji mailom</h3>
+            <p>Unesite e-mail adresu primaoca za slanje obavijesti o Whiteboardu.</p>
+            <input type="email" id="mailRecipientInput" placeholder="primjer@email.com">
+            <div class="app-modal-actions">
+                <button type="button" id="mailSendBtn" class="btn-primary">Pošalji</button>
+                <button type="button" id="mailCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+    </footer>
+
+    <script>
+        var canvas = document.getElementById("whiteboardCanvas");
+        var ctx = canvas.getContext("2d");
+
+        var colorInput = document.getElementById("wbColorInput");
+        var sizeInput = document.getElementById("wbSizeInput");
+        var sizeLabel = document.getElementById("wbSizeLabel");
+        var modeStatus = document.getElementById("wbModeStatus");
+        var porukaEl = document.getElementById("wbPoruka");
+        var clearModal = document.getElementById("clearModal");
+        var mailModal = document.getElementById("mailModal");
+        var mailInput = document.getElementById("mailRecipientInput");
+        var modeButtons = document.querySelectorAll(".wb-mode-btn");
+        var swatchButtons = document.querySelectorAll(".wb-swatch-btn");
+
+        var naziviAlata = {
+            olovka: "Olovka",
+            hemijska: "Hemijska",
+            cetka: "Četka",
+            marker: "Marker",
+            gumica: "Briši (Gumica)"
+        };
+
+        var isDrawing = false;
+        var currentTool = "olovka";
+        var lastX = 0;
+        var lastY = 0;
+
+        function postaviDimenzijePlatna() {
+            var rect = canvas.getBoundingClientRect();
+            var tempCanvas = document.createElement("canvas");
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            var tempCtx = tempCanvas.getContext("2d");
+            if (canvas.width > 0 && canvas.height > 0) {
+                tempCtx.drawImage(canvas, 0, 0);
+            }
+
+            canvas.width = Math.max(300, Math.floor(rect.width));
+            canvas.height = Math.max(320, Math.floor(rect.height));
+
+            if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+                ctx.drawImage(tempCanvas, 0, 0);
+            }
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+        }
+
+        postaviDimenzijePlatna();
+        window.addEventListener("resize", postaviDimenzijePlatna);
+
+        function dohvatiKoordinate(e) {
+            var rect = canvas.getBoundingClientRect();
+            var clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+            var clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function postaviAlat(noviAlat) {
+            currentTool = noviAlat;
+            modeButtons.forEach(function(btn) {
+                btn.classList.toggle("active", btn.getAttribute("data-tool") === noviAlat);
+            });
+            modeStatus.textContent = "Alat: " + (naziviAlata[noviAlat] || noviAlat);
+        }
+
+        modeButtons.forEach(function(btn) {
+            btn.addEventListener("click", function() {
+                postaviAlat(this.getAttribute("data-tool"));
+            });
+        });
+
+        function oznaciBoju(hexBoja) {
+            colorInput.value = hexBoja;
+            swatchButtons.forEach(function(sw) {
+                sw.classList.toggle("selected", sw.getAttribute("data-color").toLowerCase() === hexBoja.toLowerCase());
+            });
+            if (currentTool === "gumica") {
+                postaviAlat("olovka");
+            }
+        }
+
+        swatchButtons.forEach(function(sw) {
+            sw.addEventListener("click", function() {
+                oznaciBoju(this.getAttribute("data-color"));
+            });
+        });
+
+        colorInput.addEventListener("input", function() {
+            oznaciBoju(this.value);
+        });
+
+        sizeInput.addEventListener("input", function() {
+            sizeLabel.textContent = sizeInput.value + "px";
+        });
+
+        function zapocniCrtanje(e) {
+            e.preventDefault();
+            var pt = dohvatiKoordinate(e);
+            isDrawing = true;
+            lastX = pt.x;
+            lastY = pt.y;
+        }
+
+        function nastaviCrtanje(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            var pt = dohvatiKoordinate(e);
+            var osnovnaVelicina = parseInt(sizeInput.value, 10);
+
+            ctx.save();
+            ctx.lineJoin = "round";
+
+            if (currentTool === "gumica") {
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.globalAlpha = 1;
+                ctx.lineCap = "round";
+                ctx.lineWidth = osnovnaVelicina * 1.6;
+                ctx.strokeStyle = "rgba(0,0,0,1)";
+            } else if (currentTool === "hemijska") {
+                ctx.globalCompositeOperation = "source-over";
+                ctx.globalAlpha = 0.95;
+                ctx.lineCap = "round";
+                ctx.lineWidth = Math.max(1.5, Math.round(osnovnaVelicina * 0.55));
+                ctx.strokeStyle = colorInput.value;
+            } else if (currentTool === "cetka") {
+                ctx.globalCompositeOperation = "source-over";
+                ctx.globalAlpha = 0.78;
+                ctx.lineCap = "round";
+                ctx.lineWidth = osnovnaVelicina * 1.9;
+                ctx.strokeStyle = colorInput.value;
+            } else if (currentTool === "marker") {
+                ctx.globalCompositeOperation = "source-over";
+                ctx.globalAlpha = 0.32;
+                ctx.lineCap = "square";
+                ctx.lineWidth = osnovnaVelicina * 2.2;
+                ctx.strokeStyle = colorInput.value;
+            } else {
+                ctx.globalCompositeOperation = "source-over";
+                ctx.globalAlpha = 1;
+                ctx.lineCap = "round";
+                ctx.lineWidth = osnovnaVelicina;
+                ctx.strokeStyle = colorInput.value;
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+            ctx.restore();
+
+            lastX = pt.x;
+            lastY = pt.y;
+        }
+
+        function zavrsiCrtanje() {
+            isDrawing = false;
+        }
+
+        canvas.addEventListener("mousedown", zapocniCrtanje);
+        canvas.addEventListener("mousemove", nastaviCrtanje);
+        window.addEventListener("mouseup", zavrsiCrtanje);
+
+        canvas.addEventListener("touchstart", zapocniCrtanje, { passive: false });
+        canvas.addEventListener("touchmove", nastaviCrtanje, { passive: false });
+        window.addEventListener("touchend", zavrsiCrtanje);
+
+        document.getElementById("wbClearBtn").addEventListener("click", function() {
+            clearModal.classList.add("open");
+        });
+
+        document.getElementById("clearNoBtn").addEventListener("click", function() {
+            clearModal.classList.remove("open");
+        });
+
+        document.getElementById("clearYesBtn").addEventListener("click", function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            clearModal.classList.remove("open");
+            porukaEl.textContent = "Whiteboard ploča je očišćena.";
+        });
+
+        function napraviKompozitniCanvas() {
+            var exportCanvas = document.createElement("canvas");
+            exportCanvas.width = canvas.width;
+            exportCanvas.height = canvas.height;
+            var eCtx = exportCanvas.getContext("2d");
+            eCtx.fillStyle = "#ffffff";
+            eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            eCtx.drawImage(canvas, 0, 0);
+            return exportCanvas;
+        }
+
+        document.getElementById("savePngBtn").addEventListener("click", function() {
+            var exp = napraviKompozitniCanvas();
+            var link = document.createElement("a");
+            link.download = "whiteboard-ploca.png";
+            link.href = exp.toDataURL("image/png");
+            link.click();
+            porukaEl.textContent = "Whiteboard je snimljen kao PNG.";
+        });
+
+        document.getElementById("savePdfBtn").addEventListener("click", function() {
+            var exp = napraviKompozitniCanvas();
+            var imgData = exp.toDataURL("image/png");
+            var jsPDFConstructor = window.jspdf.jsPDF;
+            var pdf = new jsPDFConstructor("l", "mm", "a4");
+            var pageWidth = pdf.internal.pageSize.getWidth() - 20;
+            var pageHeight = (exp.height * pageWidth) / exp.width;
+            pdf.addImage(imgData, "PNG", 10, 14, pageWidth, pageHeight);
+            pdf.save("whiteboard-ploca.pdf");
+            porukaEl.textContent = "Whiteboard je snimljen kao PDF.";
+        });
+
+        document.getElementById("openMailBtn").addEventListener("click", function() {
+            mailInput.value = "";
+            mailModal.classList.add("open");
+            mailInput.focus();
+        });
+
+        document.getElementById("mailCancelBtn").addEventListener("click", function() {
+            mailModal.classList.remove("open");
+        });
+
+        document.getElementById("mailSendBtn").addEventListener("click", function() {
+            var primalac = mailInput.value.trim();
+            if (!primalac) return;
+
+            var subject = "Interaktivni Whiteboard - IPI Akademija";
+            var body = "Pozdrav,\n\nSaljem crtez sa Interaktivnog Whiteboarda (IPI Akademija Tuzla).";
+            var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+                encodeURIComponent(primalac) +
+                "&su=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            window.location.href = "mailto:" + encodeURIComponent(primalac) +
+                "?subject=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            mailModal.classList.remove("open");
+            porukaEl.textContent = "Otvoren mail link za: " + primalac;
+        });
+    </script>
+</body>
+</html>

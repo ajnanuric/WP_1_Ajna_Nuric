@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija Tuzla - Visual Board</title>
+    <link rel="stylesheet" href="css/izgled.css">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        .vb-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .vb-board-surface {
+            position: relative;
+            width: 100%;
+            min-height: 600px;
+            border: 4px solid var(--accent-navy);
+            border-radius: 16px;
+            padding: 20px;
+            overflow: hidden;
+            background-color: #e2e8f0;
+            background-image:
+                radial-gradient(rgba(30, 58, 138, 0.14) 1.2px, transparent 1.2px),
+                radial-gradient(rgba(185, 28, 28, 0.12) 1.2px, #f1f5f9 1.2px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.7), 0 12px 26px rgba(15, 23, 42, 0.12);
+            user-select: none;
+        }
+
+        .vb-board-header {
+            position: relative;
+            z-index: 6;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .vb-board-header h2 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--accent-navy);
+            text-shadow: 2px 2px 0 #ffffff;
+            pointer-events: none;
+        }
+
+        .vb-board-header p {
+            margin: 4px 0 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            pointer-events: none;
+        }
+
+        .vb-inline-actions {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .vb-mini-btn {
+            background-color: var(--accent-navy);
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .vb-mini-btn:hover {
+            background-color: var(--primary-red);
+            transform: translateY(-1px);
+        }
+
+        .vb-mini-btn.alt {
+            background-color: var(--primary-red);
+        }
+
+        .vb-mini-btn.alt:hover {
+            background-color: var(--accent-navy);
+        }
+
+        .vb-floating-item {
+            position: absolute;
+            z-index: 5;
+            cursor: grab;
+            touch-action: none;
+            transition: box-shadow 0.14s ease;
+        }
+
+        .vb-floating-item:active {
+            cursor: grabbing;
+            z-index: 30;
+        }
+
+        .vb-item-del {
+            position: absolute;
+            top: -9px;
+            right: -9px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background-color: var(--primary-red);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            z-index: 10;
+        }
+
+        .vb-item-del:hover {
+            background-color: #7f1d1d;
+        }
+
+        .vb-shape-postit {
+            width: 175px;
+            min-height: 125px;
+            padding: 14px 12px 12px;
+            background-color: #dbeafe;
+            border: 2px solid var(--accent-navy);
+            border-radius: 6px;
+            box-shadow: 4px 6px 12px rgba(15, 23, 42, 0.16);
+            transform: rotate(-2deg);
+        }
+
+        .vb-floating-item.alt-tone .vb-shape-postit {
+            background-color: #fee2e2;
+            border-color: var(--primary-red);
+            transform: rotate(2deg);
+        }
+
+        .vb-shape-postit p {
+            margin: 0;
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .vb-shape-photo {
+            width: 185px;
+            background-color: #ffffff;
+            border: 3px solid var(--accent-navy);
+            border-radius: 8px;
+            padding: 8px 8px 10px;
+            box-shadow: 5px 7px 14px rgba(15, 23, 42, 0.18);
+            transform: rotate(1.5deg);
+        }
+
+        .vb-floating-item.alt-tone .vb-shape-photo {
+            border-color: var(--primary-red);
+            transform: rotate(-1.5deg);
+        }
+
+        .vb-shape-photo img {
+            width: 100%;
+            height: 135px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+            margin-bottom: 6px;
+            pointer-events: none;
+        }
+
+        .vb-shape-photo p {
+            margin: 0;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .vb-shape-cloud {
+            position: relative;
+            width: 225px;
+            min-height: 120px;
+            padding: 18px 22px;
+            background-color: #ffffff;
+            border: 3px solid var(--accent-navy);
+            border-radius: 44px;
+            box-shadow: 5px 6px 0 rgba(30, 58, 138, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .vb-floating-item.alt-tone .vb-shape-cloud {
+            border-color: var(--primary-red);
+            box-shadow: 5px 6px 0 rgba(185, 28, 28, 0.2);
+        }
+
+        .vb-cloud-mark {
+            font-size: 1.2rem;
+            font-weight: 900;
+            line-height: 1;
+            color: var(--primary-red);
+            margin-bottom: 2px;
+        }
+
+        .vb-floating-item.alt-tone .vb-cloud-mark {
+            color: var(--accent-navy);
+        }
+
+        .vb-shape-cloud p {
+            margin: 0;
+            font-size: 0.86rem;
+            font-style: italic;
+            font-weight: 700;
+            line-height: 1.32;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .vb-shape-medal {
+            position: relative;
+            width: 152px;
+            padding-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .vb-medal-ribbons {
+            position: absolute;
+            bottom: 0;
+            width: 74px;
+            height: 34px;
+            z-index: 1;
+        }
+
+        .vb-medal-disc {
+            position: relative;
+            z-index: 2;
+            width: 136px;
+            height: 136px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 5px dashed var(--primary-red);
+            outline: 3px solid var(--accent-navy);
+            color: var(--accent-navy);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2);
+        }
+
+        .vb-floating-item.alt-tone .vb-medal-disc {
+            background-color: #ffffff;
+            border-color: var(--accent-navy);
+            outline-color: var(--primary-red);
+            color: var(--primary-red);
+        }
+
+        .vb-medal-label {
+            font-size: 0.68rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--primary-red);
+            margin-bottom: 4px;
+        }
+
+        .vb-floating-item.alt-tone .vb-medal-label {
+            color: var(--accent-navy);
+        }
+
+        .vb-medal-text {
+            margin: 0;
+            font-size: 0.84rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: #0f172a;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html" class="active">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html" class="active">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Student Fun Zone</span>
+                <h1>Visual Board</h1>
+                <p>Dodajte Post-it bilješke, slike, citate i ciljeve te ih slobodno pomjerajte po ploči.</p>
+            </div>
+
+            <section class="info-section">
+                <div class="vb-toolbar">
+                    <button type="button" id="savePngBtn" class="btn-secondary">Snimi kao PNG</button>
+                    <button type="button" id="savePdfBtn" class="btn-secondary">Snimi kao PDF</button>
+                    <button type="button" id="openMailBtn" class="btn-secondary">Pošalji mailom</button>
+                    <button type="button" id="clearBoardBtn" class="btn-danger">Očisti ploču</button>
+                </div>
+
+                <div id="visionCaptureArea" class="vb-board-surface">
+                    <div class="vb-board-header">
+                        <h2>My Vision Board</h2>
+                        <p>Prevucite kartice, oblačiće, slike i ciljeve gdje želite</p>
+                        <div class="vb-inline-actions">
+                            <button type="button" id="addPostItBtn" class="vb-mini-btn">+ Post It</button>
+                            <button type="button" id="addImageBtn" class="vb-mini-btn alt">+ Slika</button>
+                            <button type="button" id="addQuoteBtn" class="vb-mini-btn">+ Citat</button>
+                            <button type="button" id="addGoalBtn" class="vb-mini-btn alt">+ Cilj</button>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="visionPoruka" class="form-status" style="margin-top: 14px;"></p>
+            </section>
+        </article>
+    </main>
+
+    <div id="postItModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Dodaj Post-it</h3>
+            <input type="text" id="postItInput" placeholder="Upišite bilješku...">
+            <div class="app-modal-actions">
+                <button type="button" id="postItSaveBtn" class="btn-primary">Dodaj</button>
+                <button type="button" id="postItCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="imageModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Dodaj sliku</h3>
+            <p>Odaberite sliku sa računara ili unesite link slike.</p>
+            <input type="file" id="imageFileInput" accept="image/*" style="margin-bottom: 10px;">
+            <input type="text" id="imageUrlInput" placeholder="https://... (opcionalno)">
+            <input type="text" id="imageCaptionInput" placeholder="Opis slike...">
+            <div class="app-modal-actions">
+                <button type="button" id="imageSaveBtn" class="btn-primary">Dodaj</button>
+                <button type="button" id="imageCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quoteModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Dodaj citat</h3>
+            <input type="text" id="quoteTextInput" placeholder="Tekst citata...">
+            <input type="text" id="quoteAuthorInput" placeholder="Autor (opcionalno)">
+            <div class="app-modal-actions">
+                <button type="button" id="quoteSaveBtn" class="btn-primary">Dodaj</button>
+                <button type="button" id="quoteCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="goalModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Dodaj cilj</h3>
+            <input type="text" id="goalInput" placeholder="Npr. Položiti ispit ili Završiti projekat...">
+            <div class="app-modal-actions">
+                <button type="button" id="goalSaveBtn" class="btn-primary">Dodaj</button>
+                <button type="button" id="goalCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Očisti Visual Board?</h3>
+            <p>Sve stavke sa ploče će biti uklonjene.</p>
+            <div class="app-modal-actions">
+                <button type="button" id="clearYesBtn" class="btn-danger">Očisti</button>
+                <button type="button" id="clearNoBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mailModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Pošalji mailom</h3>
+            <p>Unesite e-mail adresu primaoca za slanje pregleda Visual Boarda.</p>
+            <input type="email" id="mailRecipientInput" placeholder="primjer@email.com">
+            <div class="app-modal-actions">
+                <button type="button" id="mailSendBtn" class="btn-primary">Pošalji</button>
+                <button type="button" id="mailCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+    </footer>
+
+    <script>
+        var STORAGE_KEY = "ipi_visual_board_free_v1";
+
+        var boardEl = document.getElementById("visionCaptureArea");
+        var porukaEl = document.getElementById("visionPoruka");
+
+        var postItModal = document.getElementById("postItModal");
+        var imageModal = document.getElementById("imageModal");
+        var quoteModal = document.getElementById("quoteModal");
+        var goalModal = document.getElementById("goalModal");
+        var clearModal = document.getElementById("clearModal");
+        var mailModal = document.getElementById("mailModal");
+
+        var postItInput = document.getElementById("postItInput");
+        var imageFileInput = document.getElementById("imageFileInput");
+        var imageUrlInput = document.getElementById("imageUrlInput");
+        var imageCaptionInput = document.getElementById("imageCaptionInput");
+        var quoteTextInput = document.getElementById("quoteTextInput");
+        var quoteAuthorInput = document.getElementById("quoteAuthorInput");
+        var goalInput = document.getElementById("goalInput");
+        var mailInput = document.getElementById("mailRecipientInput");
+
+        var stavke = [];
+
+        function sacuvajStanje() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stavke));
+        }
+
+        function omoguciPomjeranje(el, item) {
+            var aktivno = false;
+            var offsetX = 0;
+            var offsetY = 0;
+
+            el.addEventListener("pointerdown", function(e) {
+                if (e.target.classList.contains("vb-item-del")) return;
+                aktivno = true;
+                var itemRect = el.getBoundingClientRect();
+                offsetX = e.clientX - itemRect.left;
+                offsetY = e.clientY - itemRect.top;
+                el.setPointerCapture(e.pointerId);
+            });
+
+            el.addEventListener("pointermove", function(e) {
+                if (!aktivno) return;
+                var boardRect = boardEl.getBoundingClientRect();
+                var maxX = Math.max(10, boardRect.width - el.offsetWidth - 10);
+                var maxY = Math.max(115, boardRect.height - el.offsetHeight - 10);
+
+                var noviX = e.clientX - boardRect.left - offsetX;
+                var noviY = e.clientY - boardRect.top - offsetY;
+
+                noviX = Math.max(10, Math.min(maxX, noviX));
+                noviY = Math.max(115, Math.min(maxY, noviY));
+
+                el.style.left = noviX + "px";
+                el.style.top = noviY + "px";
+                item.x = noviX;
+                item.y = noviY;
+            });
+
+            el.addEventListener("pointerup", function() {
+                if (!aktivno) return;
+                aktivno = false;
+                sacuvajStanje();
+            });
+        }
+
+        function prikaziPlocu() {
+            var postojece = boardEl.querySelectorAll(".vb-floating-item");
+            postojece.forEach(function(n) { n.remove(); });
+
+            stavke.forEach(function(item, index) {
+                var wrap = document.createElement("div");
+                wrap.className = "vb-floating-item" + (index % 2 === 1 ? " alt-tone" : "");
+                wrap.style.left = (item.x || 30) + "px";
+                wrap.style.top = (item.y || 140) + "px";
+
+                var delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "vb-item-del";
+                delBtn.textContent = "×";
+                delBtn.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    stavke.splice(index, 1);
+                    sacuvajStanje();
+                    prikaziPlocu();
+                });
+                wrap.appendChild(delBtn);
+
+                if (item.tip === "slika") {
+                    var box = document.createElement("div");
+                    box.className = "vb-shape-photo";
+                    if (item.src) {
+                        var img = document.createElement("img");
+                        img.src = item.src;
+                        img.alt = item.tekst || "";
+                        if (!item.tekst) {
+                            img.style.marginBottom = "0";
+                        }
+                        box.appendChild(img);
+                    }
+                    if (item.tekst) {
+                        var cap = document.createElement("p");
+                        cap.textContent = item.tekst;
+                        box.appendChild(cap);
+                    }
+                    wrap.appendChild(box);
+                } else if (item.tip === "citat") {
+                    var cloud = document.createElement("div");
+                    cloud.className = "vb-shape-cloud";
+                    var mark = document.createElement("div");
+                    mark.className = "vb-cloud-mark";
+                    mark.textContent = "“ ”";
+                    var qText = document.createElement("p");
+                    qText.textContent = item.autor ? (item.tekst + " — " + item.autor) : item.tekst;
+                    cloud.appendChild(mark);
+                    cloud.appendChild(qText);
+                    wrap.appendChild(cloud);
+                } else if (item.tip === "cilj") {
+                    var medal = document.createElement("div");
+                    medal.className = "vb-shape-medal";
+                    medal.innerHTML =
+                        '<svg class="vb-medal-ribbons" viewBox="0 0 80 40" aria-hidden="true">' +
+                        '<polygon points="18,0 34,0 26,38 10,32" fill="#1e3a8a"/>' +
+                        '<polygon points="46,0 62,0 70,32 54,38" fill="#b91c1c"/>' +
+                        '</svg>';
+                    var disc = document.createElement("div");
+                    disc.className = "vb-medal-disc";
+                    var mLbl = document.createElement("span");
+                    mLbl.className = "vb-medal-label";
+                    mLbl.textContent = "CILJ";
+                    var mTxt = document.createElement("p");
+                    mTxt.className = "vb-medal-text";
+                    mTxt.textContent = item.tekst;
+                    disc.appendChild(mLbl);
+                    disc.appendChild(mTxt);
+                    medal.appendChild(disc);
+                    wrap.appendChild(medal);
+                } else {
+                    var postit = document.createElement("div");
+                    postit.className = "vb-shape-postit";
+                    var pTxt = document.createElement("p");
+                    pTxt.textContent = item.tekst;
+                    postit.appendChild(pTxt);
+                    wrap.appendChild(postit);
+                }
+
+                omoguciPomjeranje(wrap, item);
+                boardEl.appendChild(wrap);
+            });
+        }
+
+        function ucitajStanje() {
+            var sacuvano = localStorage.getItem(STORAGE_KEY);
+            if (sacuvano) {
+                stavke = JSON.parse(sacuvano);
+            } else {
+                stavke = [
+                    { tip: "postit", tekst: "Urediti sve stranice u crveno-plavom stilu.", x: 32, y: 145 },
+                    { tip: "citat", tekst: "Mali koraci svaki dan vode do velikog cilja.", autor: "IPI", x: 255, y: 150 },
+                    { tip: "cilj", tekst: "Završiti projekat na vrijeme", x: 530, y: 145 }
+                ];
+                sacuvajStanje();
+            }
+            prikaziPlocu();
+        }
+
+        function dodajStavku(nova) {
+            var idx = stavke.length;
+            nova.x = 36 + ((idx * 55) % 420);
+            nova.y = 145 + ((idx * 48) % 240);
+            stavke.push(nova);
+            sacuvajStanje();
+            prikaziPlocu();
+        }
+
+        document.getElementById("addPostItBtn").addEventListener("click", function() {
+            postItInput.value = "";
+            postItModal.classList.add("open");
+            postItInput.focus();
+        });
+
+        document.getElementById("postItCancelBtn").addEventListener("click", function() {
+            postItModal.classList.remove("open");
+        });
+
+        document.getElementById("postItSaveBtn").addEventListener("click", function() {
+            var tekst = postItInput.value.trim();
+            if (!tekst) return;
+            dodajStavku({ tip: "postit", tekst: tekst });
+            postItModal.classList.remove("open");
+            porukaEl.textContent = "Dodan novi Post-it na ploču.";
+        });
+
+        document.getElementById("addImageBtn").addEventListener("click", function() {
+            imageFileInput.value = "";
+            imageUrlInput.value = "";
+            imageCaptionInput.value = "";
+            imageModal.classList.add("open");
+        });
+
+        document.getElementById("imageCancelBtn").addEventListener("click", function() {
+            imageModal.classList.remove("open");
+        });
+
+        document.getElementById("imageSaveBtn").addEventListener("click", function() {
+            var opis = imageCaptionInput.value.trim();
+            var url = imageUrlInput.value.trim();
+            var fajl = imageFileInput.files && imageFileInput.files[0];
+
+            if (fajl) {
+                var reader = new FileReader();
+                reader.onload = function(ev) {
+                    dodajStavku({ tip: "slika", src: ev.target.result, tekst: opis });
+                    imageModal.classList.remove("open");
+                    porukaEl.textContent = "Dodana nova slika na ploču.";
+                };
+                reader.readAsDataURL(fajl);
+                return;
+            }
+
+            if (url) {
+                dodajStavku({ tip: "slika", src: url, tekst: opis });
+                imageModal.classList.remove("open");
+                porukaEl.textContent = "Dodana nova slika na ploču.";
+            }
+        });
+
+        document.getElementById("addQuoteBtn").addEventListener("click", function() {
+            quoteTextInput.value = "";
+            quoteAuthorInput.value = "";
+            quoteModal.classList.add("open");
+            quoteTextInput.focus();
+        });
+
+        document.getElementById("quoteCancelBtn").addEventListener("click", function() {
+            quoteModal.classList.remove("open");
+        });
+
+        document.getElementById("quoteSaveBtn").addEventListener("click", function() {
+            var tekst = quoteTextInput.value.trim();
+            var autor = quoteAuthorInput.value.trim();
+            if (!tekst) return;
+            dodajStavku({ tip: "citat", tekst: tekst, autor: autor });
+            quoteModal.classList.remove("open");
+            porukaEl.textContent = "Dodan novi citat u oblačiću.";
+        });
+
+        document.getElementById("addGoalBtn").addEventListener("click", function() {
+            goalInput.value = "";
+            goalModal.classList.add("open");
+            goalInput.focus();
+        });
+
+        document.getElementById("goalCancelBtn").addEventListener("click", function() {
+            goalModal.classList.remove("open");
+        });
+
+        document.getElementById("goalSaveBtn").addEventListener("click", function() {
+            var tekst = goalInput.value.trim();
+            if (!tekst) return;
+            dodajStavku({ tip: "cilj", tekst: tekst });
+            goalModal.classList.remove("open");
+            porukaEl.textContent = "Dodan novi cilj na ploču.";
+        });
+
+        document.getElementById("clearBoardBtn").addEventListener("click", function() {
+            clearModal.classList.add("open");
+        });
+
+        document.getElementById("clearNoBtn").addEventListener("click", function() {
+            clearModal.classList.remove("open");
+        });
+
+        document.getElementById("clearYesBtn").addEventListener("click", function() {
+            stavke = [];
+            sacuvajStanje();
+            prikaziPlocu();
+            clearModal.classList.remove("open");
+            porukaEl.textContent = "Visual Board je očišćen.";
+        });
+
+        document.getElementById("savePngBtn").addEventListener("click", function() {
+            html2canvas(boardEl).then(function(canvas) {
+                var link = document.createElement("a");
+                link.download = "visual-board.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                porukaEl.textContent = "Visual Board je snimljen kao PNG.";
+            });
+        });
+
+        document.getElementById("savePdfBtn").addEventListener("click", function() {
+            html2canvas(boardEl).then(function(canvas) {
+                var imgData = canvas.toDataURL("image/png");
+                var jsPDFConstructor = window.jspdf.jsPDF;
+                var pdf = new jsPDFConstructor("l", "mm", "a4");
+                var pageWidth = pdf.internal.pageSize.getWidth();
+                var pageHeight = (canvas.height * pageWidth) / canvas.width;
+                pdf.addImage(imgData, "PNG", 0, 10, pageWidth, pageHeight);
+                pdf.save("visual-board.pdf");
+                porukaEl.textContent = "Visual Board je snimljen kao PDF.";
+            });
+        });
+
+        var mailModal = document.getElementById("mailModal");
+        var mailInput = document.getElementById("mailRecipientInput");
+
+        document.getElementById("openMailBtn").addEventListener("click", function() {
+            mailInput.value = "";
+            mailModal.classList.add("open");
+            mailInput.focus();
+        });
+
+        document.getElementById("mailCancelBtn").addEventListener("click", function() {
+            mailModal.classList.remove("open");
+        });
+
+        function napraviPregledPloce() {
+            if (!stavke.length) {
+                return "Visual Board - IPI Akademija Tuzla\n\nNema dodanih stavki na ploci.";
+            }
+            var linije = stavke.map(function(s, i) {
+                if (s.tip === "citat") {
+                    return (i + 1) + ". [Citat] \"" + s.tekst + "\"" + (s.autor ? " - " + s.autor : "");
+                }
+                if (s.tip === "cilj") {
+                    return (i + 1) + ". [Cilj] " + s.tekst;
+                }
+                if (s.tip === "slika") {
+                    return (i + 1) + ". [Slika]" + (s.tekst ? " " + s.tekst : "");
+                }
+                return (i + 1) + ". [Post-it] " + s.tekst;
+            });
+            return "Visual Board - IPI Akademija Tuzla\n\nStavke na ploci:\n" + linije.join("\n");
+        }
+
+        document.getElementById("mailSendBtn").addEventListener("click", function() {
+            var primalac = mailInput.value.trim();
+            if (!primalac) return;
+
+            var subject = "Visual Board - IPI Akademija";
+            var body = napraviPregledPloce();
+            var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+                encodeURIComponent(primalac) +
+                "&su=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            window.location.href = "mailto:" + encodeURIComponent(primalac) +
+                "?subject=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            mailModal.classList.remove("open");
+            porukaEl.textContent = "Otvoren mail link za: " + primalac;
+        });
+
+        ucitajStanje();
+    </script>
+</body>
+</html>

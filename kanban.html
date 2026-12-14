@@ -7,6 +7,201 @@
     <link rel="stylesheet" href="css/izgled.css">
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        .kanban-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .kanban-canvas-shell {
+            position: relative;
+            background-color: #eef2f6;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .kanban-board-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            z-index: 2;
+        }
+
+        .kanban-col-card {
+            position: relative;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-top: 4px solid var(--accent-navy);
+            border-radius: 10px;
+            padding: 16px 14px 24px;
+            min-height: 410px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kanban-col-card[data-status="progress"] {
+            border-top-color: var(--primary-red);
+        }
+
+        .kanban-col-card[data-status="done"] {
+            border-top-color: var(--accent-navy);
+        }
+
+        .kanban-col-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .kanban-col-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background-color: var(--accent-navy);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .kanban-col-card[data-status="progress"] .kanban-col-icon {
+            background-color: var(--primary-red);
+        }
+
+        .kanban-col-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent-navy);
+            line-height: 1.2;
+        }
+
+        .kanban-col-card[data-status="progress"] .kanban-col-title {
+            color: var(--primary-red);
+        }
+
+        .kanban-col-sub {
+            margin: 2px 0 0;
+            font-size: 0.78rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .task-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            align-content: start;
+            flex: 1;
+            min-height: 310px;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .kanban-task {
+            position: relative;
+            background-color: #dbeafe;
+            border: 2px solid var(--accent-navy);
+            border-radius: 6px;
+            padding: 11px 10px;
+            min-height: 82px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #0f172a;
+            cursor: grab;
+            box-shadow: 3px 4px 0 rgba(15, 23, 42, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            word-break: break-word;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .kanban-col-card[data-status="progress"] .kanban-task {
+            background-color: #fee2e2;
+            border-color: var(--primary-red);
+        }
+
+        .kanban-col-card[data-status="done"] .kanban-task {
+            background-color: #e0e7ff;
+            border-color: var(--accent-navy);
+        }
+
+        .kanban-task:nth-child(4n+1) {
+            transform: rotate(-2.2deg);
+        }
+
+        .kanban-task:nth-child(4n+2) {
+            transform: rotate(2.1deg);
+        }
+
+        .kanban-task:nth-child(4n+3) {
+            transform: rotate(1.6deg);
+        }
+
+        .kanban-task:nth-child(4n+4) {
+            transform: rotate(-2.5deg);
+        }
+
+        .kanban-task:hover {
+            transform: rotate(0deg) translateY(-2px);
+            box-shadow: 4px 6px 0 rgba(15, 23, 42, 0.2);
+            z-index: 3;
+        }
+
+        .kanban-task.dragging {
+            opacity: 0.65;
+            cursor: grabbing;
+        }
+
+        .kanban-accent-bar {
+            margin-top: 12px;
+            height: 12px;
+            width: 86px;
+            border-radius: 999px;
+            background-color: var(--accent-navy);
+            align-self: flex-end;
+        }
+
+        .kanban-col-card[data-status="progress"] .kanban-accent-bar {
+            background-color: var(--primary-red);
+        }
+
+        .kanban-col-card[data-status="done"] .kanban-accent-bar {
+            background-color: var(--primary-red);
+        }
+
+        .kanban-doodle-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        @media (max-width: 820px) {
+            .kanban-board-grid {
+                grid-template-columns: 1fr;
+            }
+            .kanban-doodle-layer {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -56,19 +251,52 @@
                     <button type="button" id="clearBoardBtn" class="btn-danger">Očisti ploču</button>
                 </div>
 
-                <div id="kanbanCaptureArea">
-                    <div class="kanban-board">
-                        <div class="kanban-column" data-status="todo">
-                            <h3>To Do</h3>
+                <div id="kanbanCaptureArea" class="kanban-canvas-shell">
+                    <svg class="kanban-doodle-layer" viewBox="0 0 900 460" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M 255 150 Q 295 110 335 135" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+                        <polygon points="338,136 325,127 328,142" fill="#1e3a8a"/>
+
+                        <path d="M 555 220 Q 595 180 635 205" fill="none" stroke="#b91c1c" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+                        <polygon points="638,206 625,197 628,212" fill="#b91c1c"/>
+
+                        <polygon points="835,70 842,85 858,87 846,98 849,114 835,106 821,114 824,98 812,87 828,85" fill="#b91c1c" stroke="#0f172a" stroke-width="2"/>
+                    </svg>
+
+                    <div class="kanban-board-grid">
+                        <div class="kanban-col-card" data-status="todo">
+                            <div class="kanban-col-header">
+                                <span class="kanban-col-icon">&#9745;</span>
+                                <div>
+                                    <h3 class="kanban-col-title">To Do</h3>
+                                    <p class="kanban-col-sub">Tasks to be started.</p>
+                                </div>
+                            </div>
                             <div class="task-list" id="todoList"></div>
+                            <div class="kanban-accent-bar"></div>
                         </div>
-                        <div class="kanban-column" data-status="progress">
-                            <h3>In Progress</h3>
+
+                        <div class="kanban-col-card" data-status="progress">
+                            <div class="kanban-col-header">
+                                <span class="kanban-col-icon">&#10003;</span>
+                                <div>
+                                    <h3 class="kanban-col-title">In Progress</h3>
+                                    <p class="kanban-col-sub">Tasks under development.</p>
+                                </div>
+                            </div>
                             <div class="task-list" id="progressList"></div>
+                            <div class="kanban-accent-bar"></div>
                         </div>
-                        <div class="kanban-column" data-status="done">
-                            <h3>Done</h3>
+
+                        <div class="kanban-col-card" data-status="done">
+                            <div class="kanban-col-header">
+                                <span class="kanban-col-icon">&#10149;</span>
+                                <div>
+                                    <h3 class="kanban-col-title">Done</h3>
+                                    <p class="kanban-col-sub">Tasks already completed.</p>
+                                </div>
+                            </div>
                             <div class="task-list" id="doneList"></div>
+                            <div class="kanban-accent-bar"></div>
                         </div>
                     </div>
                 </div>
@@ -278,14 +506,38 @@
             mailModal.classList.remove("open");
         });
 
+        function napraviPregledKolona() {
+            var todo = [];
+            todoList.querySelectorAll(".kanban-task").forEach(function(el) { todo.push("- " + el.textContent); });
+            var progress = [];
+            progressList.querySelectorAll(".kanban-task").forEach(function(el) { progress.push("- " + el.textContent); });
+            var done = [];
+            doneList.querySelectorAll(".kanban-task").forEach(function(el) { done.push("- " + el.textContent); });
+
+            return "Kanban ploca - IPI Akademija Tuzla\n\n" +
+                "To Do:\n" + (todo.length ? todo.join("\n") : "- (prazno)") + "\n\n" +
+                "In Progress:\n" + (progress.length ? progress.join("\n") : "- (prazno)") + "\n\n" +
+                "Done:\n" + (done.length ? done.join("\n") : "- (prazno)");
+        }
+
         document.getElementById("mailSendBtn").addEventListener("click", function() {
             var primalac = mailInput.value.trim();
             if (!primalac) return;
-            var subject = encodeURIComponent("Kanban ploca - IPI Akademija");
-            var body = encodeURIComponent("Pozdrav,\n\nSaljem pregled zadataka sa Kanban ploce.");
-            window.location.href = "mailto:" + encodeURIComponent(primalac) + "?subject=" + subject + "&body=" + body;
+
+            var subject = "Kanban ploca - IPI Akademija";
+            var body = napraviPregledKolona();
+            var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+                encodeURIComponent(primalac) +
+                "&su=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            window.location.href = "mailto:" + encodeURIComponent(primalac) +
+                "?subject=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
             mailModal.classList.remove("open");
-            porukaEl.textContent = "Pokrenut e-mail klijent za primaoca: " + primalac;
+            porukaEl.textContent = "Otvoren mail link za: " + primalac;
         });
 
         ucitajStanje();

@@ -530,3 +530,73 @@ body {
         grid-template-columns: 1fr;
     }
 }
+.vision-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.vision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+}
+
+.vision-card {
+    background-color: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--accent-navy);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+}
+
+.vision-card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+.vision-card p {
+    color: var(--text-main);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.vision-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.vision-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-red);
+    text-transform: uppercase;
+}
+
+.btn-small-remove {
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-small-remove:hover {
+    background-color: #b91c1c;
+}

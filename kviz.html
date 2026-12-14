@@ -3,8 +3,263 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IPI Akademija Tuzla - KVIZ</title>
+    <title>IPI Akademija Tuzla - Interaktivni Kviz</title>
     <link rel="stylesheet" href="css/izgled.css">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        .quiz-arena-wrap {
+            max-width: 540px;
+            margin: 18px auto 0;
+        }
+
+        .quiz-phone-frame {
+            background: radial-gradient(circle at top, #ffffff 0%, #f1f5f9 62%, #e2e8f0 100%);
+            border: 4px solid var(--accent-navy);
+            border-radius: 26px;
+            padding: 24px 20px 26px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+            position: relative;
+        }
+
+        .quiz-top-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--accent-navy);
+        }
+
+        .quiz-score-pill {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .quiz-screen {
+            display: none;
+        }
+
+        .quiz-screen.active {
+            display: block;
+        }
+
+        .quiz-start-box {
+            text-align: center;
+            padding: 16px 8px 8px;
+        }
+
+        .quiz-bubble-hero {
+            position: relative;
+            background-color: #ffffff;
+            border: 3px solid var(--accent-navy);
+            border-radius: 24px;
+            padding: 26px 18px;
+            margin: 0 auto 24px;
+            max-width: 340px;
+            box-shadow: 6px 6px 0 var(--primary-red);
+        }
+
+        .quiz-bubble-hero::after {
+            content: "";
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 24px;
+            height: 24px;
+            background-color: #ffffff;
+            border-right: 3px solid var(--accent-navy);
+            border-bottom: 3px solid var(--accent-navy);
+        }
+
+        .quiz-bubble-title {
+            font-size: 2.3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--primary-red);
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .quiz-bubble-sub {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-navy);
+        }
+
+        .quiz-btn-start {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            border: 3px solid var(--accent-navy);
+            border-radius: 14px;
+            padding: 13px 34px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--accent-navy);
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .quiz-btn-start:hover {
+            background-color: #991b1b;
+            transform: translateY(-2px);
+        }
+
+        .quiz-question-bubble {
+            position: relative;
+            background-color: #ffffff;
+            border: 3px solid var(--accent-navy);
+            border-radius: 20px;
+            padding: 18px 16px;
+            margin-bottom: 22px;
+            box-shadow: 5px 5px 0 var(--primary-red);
+        }
+
+        .quiz-question-bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -14px;
+            left: 34px;
+            transform: rotate(45deg);
+            width: 20px;
+            height: 20px;
+            background-color: #ffffff;
+            border-right: 3px solid var(--accent-navy);
+            border-bottom: 3px solid var(--accent-navy);
+        }
+
+        .quiz-q-tag {
+            display: inline-block;
+            background-color: var(--accent-navy);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .quiz-question-text {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.4;
+        }
+
+        .quiz-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .quiz-option-btn {
+            width: 100%;
+            text-align: left;
+            background-color: #ffffff;
+            color: #0f172a;
+            border: 2px solid var(--accent-navy);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 0 rgba(15, 23, 42, 0.16);
+            transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .quiz-option-btn:hover:not(:disabled) {
+            background-color: #eff6ff;
+            border-color: var(--primary-red);
+            transform: translateX(3px);
+        }
+
+        .quiz-option-btn:disabled {
+            cursor: default;
+        }
+
+        .quiz-option-btn.correct {
+            background-color: #15803d;
+            border-color: #14532d;
+            color: #ffffff;
+        }
+
+        .quiz-option-btn.wrong {
+            background-color: var(--primary-red);
+            border-color: #7f1d1d;
+            color: #ffffff;
+        }
+
+        .quiz-nav-row {
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quiz-feedback-msg {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--accent-navy);
+            min-height: 22px;
+        }
+
+        .quiz-win-box {
+            text-align: center;
+            padding: 12px 6px 4px;
+        }
+
+        .quiz-win-heading {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary-red);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .quiz-win-bubble {
+            display: inline-block;
+            background-color: var(--accent-navy);
+            color: #ffffff;
+            border: 3px solid var(--primary-red);
+            border-radius: 22px;
+            padding: 18px 26px;
+            margin-bottom: 14px;
+            box-shadow: 4px 4px 0 rgba(15, 23, 42, 0.25);
+        }
+
+        .quiz-win-score {
+            font-size: 1.65rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .quiz-win-summary {
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
+
+        .quiz-toolbar {
+            max-width: 540px;
+            margin: 18px auto 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -41,87 +296,275 @@
         <article class="content-card">
             <div class="hero-banner">
                 <span class="tag">Student Fun Zone</span>
-                <h1>KVIZ</h1>
-                <p>Dobrodošli u studentski kviz! Testirajte svoje znanje o HTML-u i osnovama weba. Odaberite tačan odgovor(e) za svako pitanje. Neki mogu imati više tačnih opcija!</p>
+                <h1>Interaktivni Kviz</h1>
+                <p>Testiraj znanje kroz brza pitanja i provjeri svoj rezultat.</p>
             </div>
+
             <section class="info-section">
-                <form id="kvizForma" style="display: flex; flex-direction: column; gap: 18px; max-width: 720px;">
-                    <div class="highlight-box">
-                        <h3>1. Šta je skraćenica HTML?</h3>
-                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="radio" name="q1" value="a"> Hyper Text Markup Language</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q1" value="b"> High Text Markdown Language</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q1" value="c"> HyperText Makeup Language</label>
+                <div class="quiz-arena-wrap">
+                    <div class="quiz-phone-frame" id="quizCaptureArea">
+                        <div class="quiz-top-badge">
+                            <span id="quizProgressText">IPI Kviz</span>
+                            <span class="quiz-score-pill" id="quizScoreBadge">Bodovi: 0</span>
+                        </div>
+
+                        <div id="startScreen" class="quiz-screen active">
+                            <div class="quiz-start-box">
+                                <div class="quiz-bubble-hero">
+                                    <div class="quiz-bubble-title">QUIZ</div>
+                                    <div class="quiz-bubble-sub">IPI Akademija Challenge</div>
+                                </div>
+                                <button type="button" id="startQuizBtn" class="quiz-btn-start">START</button>
+                            </div>
+                        </div>
+
+                        <div id="questionScreen" class="quiz-screen">
+                            <div class="quiz-question-bubble">
+                                <span class="quiz-q-tag" id="questionCounterTag">Pitanje 1 / 5</span>
+                                <div class="quiz-question-text" id="questionText"></div>
+                            </div>
+
+                            <div class="quiz-options-list" id="optionsContainer"></div>
+
+                            <div class="quiz-nav-row">
+                                <span class="quiz-feedback-msg" id="feedbackText"></span>
+                                <button type="button" id="nextQuestionBtn" class="btn-primary" style="display: none;">Dalje</button>
+                            </div>
+                        </div>
+
+                        <div id="resultScreen" class="quiz-screen">
+                            <div class="quiz-win-box">
+                                <div class="quiz-win-heading">CONGRATULATIONS!</div>
+                                <div class="quiz-win-bubble">
+                                    <div class="quiz-win-score" id="finalScoreText">0 / 5</div>
+                                </div>
+                                <p class="quiz-win-summary" id="resultMessageText"></p>
+                                <button type="button" id="restartQuizBtn" class="quiz-btn-start">IGRAJ PONOVO</button>
+                            </div>
+                        </div>
                     </div>
+                </div>
 
-                    <div class="highlight-box">
-                        <h3>2. Koje se oznake koriste za izradu popisa u HTML-u?</h3>
-                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="checkbox" name="q2" value="ul"> &lt;ul&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q2" value="ol"> &lt;ol&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q2" value="li"> &lt;li&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q2" value="br"> &lt;br&gt;</label>
-                    </div>
+                <div class="quiz-toolbar">
+                    <button type="button" id="savePngBtn" class="btn-secondary">Snimi kao PNG</button>
+                    <button type="button" id="savePdfBtn" class="btn-secondary">Snimi kao PDF</button>
+                    <button type="button" id="openMailBtn" class="btn-secondary">Pošalji mailom</button>
+                </div>
 
-                    <div class="highlight-box">
-                        <h3>3. Koja se oznaka koristi za umetanje slike?</h3>
-                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="radio" name="q3" value="image"> &lt;image&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q3" value="img"> &lt;img&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q3" value="src"> &lt;src&gt;</label>
-                    </div>
-
-                    <div class="highlight-box">
-                        <h3>4. Koji od sljedećih su valjani HTML atributi?</h3>
-                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="checkbox" name="q4" value="href"> href</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q4" value="src"> src</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q4" value="bold"> bold</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="checkbox" name="q4" value="alt"> alt</label>
-                    </div>
-
-                    <div class="highlight-box">
-                        <h3>5. Koji je ispravan način za stvaranje linkova u HTML-u?</h3>
-                        <label style="display: block; margin-top: 8px; cursor: pointer;"><input type="radio" name="q5" value="a"> &lt;a url="example.com"&gt;Click&lt;/a&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q5" value="b"> &lt;a href="example.com"&gt;Click&lt;/a&gt;</label>
-                        <label style="display: block; margin-top: 6px; cursor: pointer;"><input type="radio" name="q5" value="c"> &lt;link&gt;Click&lt;/link&gt;</label>
-                    </div>
-
-                    <button type="button" id="provjeriBtn" class="btn-primary">Provjerite odgovore</button>
-                </form>
-
-                <p id="kvizPoruka" class="form-status" style="margin-top: 16px;"></p>
+                <p id="kvizPoruka" class="form-status" style="text-align: center; margin-top: 12px;"></p>
             </section>
         </article>
     </main>
 
+    <div id="mailModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Pošalji mailom</h3>
+            <p>Unesite e-mail adresu primaoca za slanje rezultata kviza.</p>
+            <input type="email" id="mailRecipientInput" placeholder="primjer@email.com">
+            <div class="app-modal-actions">
+                <button type="button" id="mailSendBtn" class="btn-primary">Pošalji</button>
+                <button type="button" id="mailCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
     <footer class="site-footer">
-        <p>Created by Ajna | Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
     </footer>
 
     <script>
-        function uzmiCekirane(ime) {
-            var polja = document.querySelectorAll('input[name="' + ime + '"]:checked');
-            var niz = [];
-            for (var i = 0; i < polja.length; i++) {
-                niz.push(polja[i].value);
+        var pitanja = [
+            {
+                pitanje: "Koji HTML element se koristi za glavni naslov stranice?",
+                opcije: ["<head>", "<h1>", "<footer>", "<section>"],
+                tacan: 1
+            },
+            {
+                pitanje: "Koje CSS svojstvo kontroliše boju pozadine elementa?",
+                opcije: ["background-color", "font-weight", "text-align", "margin"],
+                tacan: 0
+            },
+            {
+                pitanje: "Koji studijski smjer postoji na IPI Akademiji u Tuzli?",
+                opcije: ["Informacione tehnologije", "Arhitektura brodova", "Veterinarska medicina", "Šumarstvo"],
+                tacan: 0
+            },
+            {
+                pitanje: "Koji HTML atribut se koristi za povezivanje eksternog CSS fajla?",
+                opcije: ["src", "href", "target", "alt"],
+                tacan: 1
+            },
+            {
+                pitanje: "Koja metoda u JavaScriptu bira prvi element koji odgovara CSS selektoru?",
+                opcije: ["document.querySelector()", "document.createText()", "window.close()", "array.push()"],
+                tacan: 0
             }
-            return niz.sort().join(",");
+        ];
+
+        var trenutniIndeks = 0;
+        var bodovi = 0;
+        var slova = ["A", "B", "C", "D"];
+
+        var startScreen = document.getElementById("startScreen");
+        var questionScreen = document.getElementById("questionScreen");
+        var resultScreen = document.getElementById("resultScreen");
+
+        var progressText = document.getElementById("quizProgressText");
+        var scoreBadge = document.getElementById("quizScoreBadge");
+        var counterTag = document.getElementById("questionCounterTag");
+        var questionText = document.getElementById("questionText");
+        var optionsContainer = document.getElementById("optionsContainer");
+        var feedbackText = document.getElementById("feedbackText");
+        var nextBtn = document.getElementById("nextQuestionBtn");
+        var porukaEl = document.getElementById("kvizPoruka");
+
+        function prikaziEkran(ekran) {
+            startScreen.classList.remove("active");
+            questionScreen.classList.remove("active");
+            resultScreen.classList.remove("active");
+            ekran.classList.add("active");
         }
 
-        document.getElementById("provjeriBtn").addEventListener("click", function() {
-            var bodovi = 0;
+        function ucitajPitanje() {
+            var stavka = pitanja[trenutniIndeks];
+            counterTag.textContent = "Pitanje " + (trenutniIndeks + 1) + " / " + pitanja.length;
+            progressText.textContent = "Pitanje " + (trenutniIndeks + 1) + " od " + pitanja.length;
+            questionText.textContent = stavka.pitanje;
+            feedbackText.textContent = "";
+            nextBtn.style.display = "none";
+            optionsContainer.innerHTML = "";
 
-            var q1 = document.querySelector('input[name="q1"]:checked');
-            if (q1 && q1.value === "a") bodovi++;
+            stavka.opcije.forEach(function(opcija, idx) {
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "quiz-option-btn";
+                btn.textContent = slova[idx] + ": " + opcija;
+                btn.addEventListener("click", function() {
+                    odaberiOdgovor(idx, btn);
+                });
+                optionsContainer.appendChild(btn);
+            });
+        }
 
-            if (uzmiCekirane("q2") === "li,ol,ul") bodovi++;
+        function odaberiOdgovor(odabraniIdx, kliknutoDugme) {
+            var stavka = pitanja[trenutniIndeks];
+            var svaDugmad = optionsContainer.querySelectorAll(".quiz-option-btn");
 
-            var q3 = document.querySelector('input[name="q3"]:checked');
-            if (q3 && q3.value === "img") bodovi++;
+            svaDugmad.forEach(function(d) {
+                d.disabled = true;
+            });
 
-            if (uzmiCekirane("q4") === "alt,href,src") bodovi++;
+            if (odabraniIdx === stavka.tacan) {
+                kliknutoDugme.classList.add("correct");
+                bodovi++;
+                scoreBadge.textContent = "Bodovi: " + bodovi;
+                feedbackText.textContent = "Tačan odgovor!";
+            } else {
+                kliknutoDugme.classList.add("wrong");
+                svaDugmad[stavka.tacan].classList.add("correct");
+                feedbackText.textContent = "Netačno — tačan je " + slova[stavka.tacan] + ".";
+            }
 
-            var q5 = document.querySelector('input[name="q5"]:checked');
-            if (q5 && q5.value === "b") bodovi++;
+            nextBtn.style.display = "inline-block";
+        }
 
-            document.getElementById("kvizPoruka").textContent = "Tačno odgovoreno na " + bodovi + " od 5 pitanja.";
+        function prikaziRezultat() {
+            prikaziEkran(resultScreen);
+            progressText.textContent = "Kviz završen";
+            document.getElementById("finalScoreText").textContent = bodovi + " / " + pitanja.length;
+
+            var poruka = "";
+            if (bodovi === pitanja.length) {
+                poruka = "Odlično! Svi odgovori su tačni.";
+            } else if (bodovi >= 3) {
+                poruka = "Sjajan rezultat! Veoma dobro poznaješ gradivo.";
+            } else {
+                poruka = "Dobar početak! Pokreni kviz ponovo za još bolji rezultat.";
+            }
+            document.getElementById("resultMessageText").textContent = poruka;
+        }
+
+        document.getElementById("startQuizBtn").addEventListener("click", function() {
+            trenutniIndeks = 0;
+            bodovi = 0;
+            scoreBadge.textContent = "Bodovi: 0";
+            prikaziEkran(questionScreen);
+            ucitajPitanje();
+        });
+
+        nextBtn.addEventListener("click", function() {
+            trenutniIndeks++;
+            if (trenutniIndeks < pitanja.length) {
+                ucitajPitanje();
+            } else {
+                prikaziRezultat();
+            }
+        });
+
+        document.getElementById("restartQuizBtn").addEventListener("click", function() {
+            trenutniIndeks = 0;
+            bodovi = 0;
+            scoreBadge.textContent = "Bodovi: 0";
+            prikaziEkran(questionScreen);
+            ucitajPitanje();
+        });
+
+        document.getElementById("savePngBtn").addEventListener("click", function() {
+            var meta = document.getElementById("quizCaptureArea");
+            html2canvas(meta).then(function(canvas) {
+                var link = document.createElement("a");
+                link.download = "kviz-rezultat.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                porukaEl.textContent = "Kviz je snimljen kao PNG.";
+            });
+        });
+
+        document.getElementById("savePdfBtn").addEventListener("click", function() {
+            var meta = document.getElementById("quizCaptureArea");
+            html2canvas(meta).then(function(canvas) {
+                var imgData = canvas.toDataURL("image/png");
+                var jsPDFConstructor = window.jspdf.jsPDF;
+                var pdf = new jsPDFConstructor("p", "mm", "a4");
+                var pageWidth = pdf.internal.pageSize.getWidth() - 20;
+                var pageHeight = (canvas.height * pageWidth) / canvas.width;
+                pdf.addImage(imgData, "PNG", 10, 14, pageWidth, pageHeight);
+                pdf.save("kviz-rezultat.pdf");
+                porukaEl.textContent = "Kviz je snimljen kao PDF.";
+            });
+        });
+
+        var mailModal = document.getElementById("mailModal");
+        var mailInput = document.getElementById("mailRecipientInput");
+
+        document.getElementById("openMailBtn").addEventListener("click", function() {
+            mailInput.value = "";
+            mailModal.classList.add("open");
+            mailInput.focus();
+        });
+
+        document.getElementById("mailCancelBtn").addEventListener("click", function() {
+            mailModal.classList.remove("open");
+        });
+
+        document.getElementById("mailSendBtn").addEventListener("click", function() {
+            var primalac = mailInput.value.trim();
+            if (!primalac) return;
+
+            var subject = "Kviz rezultat - IPI Akademija";
+            var body = "Rezultat kviza (IPI Akademija Tuzla): " + bodovi + " / " + pitanja.length + " bodova.";
+            var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+                encodeURIComponent(primalac) +
+                "&su=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            window.location.href = "mailto:" + encodeURIComponent(primalac) +
+                "?subject=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            mailModal.classList.remove("open");
+            porukaEl.textContent = "Otvoren mail link za: " + primalac;
         });
     </script>
 </body>
