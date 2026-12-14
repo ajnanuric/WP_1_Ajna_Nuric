@@ -46,57 +46,60 @@
             </div>
             <section class="info-section">
                 <h2>BINGO kartica</h2>
-                <table class="data-table" id="bingoTabela">
-                    <thead>
-                        <tr>
-                            <th>B</th>
-                            <th>I</th>
-                            <th>N</th>
-                            <th>G</th>
-                            <th>O</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Putovao je van zemlje.</td>
-                            <td>Letio je avionom.</td>
-                            <td>Ima više od troje braće i sestara.</td>
-                            <td>Ima pet ili više kućnih ljubimaca.</td>
-                            <td>Voli jesti kisele krastavce.</td>
-                        </tr>
-                        <tr>
-                            <td>Igra košarku.</td>
-                            <td>Voli Disney-eve crtane filmove.</td>
-                            <td>Voli crtati.</td>
-                            <td>Voli HTML.</td>
-                            <td>Zna roniti.</td>
-                        </tr>
-                        <tr>
-                            <td>Omiljena boja je narančasta.</td>
-                            <td>Ne voli plažu.</td>
-                            <td><strong>SLOBODAN PROSTOR</strong></td>
-                            <td>Dobar je u matematici.</td>
-                            <td>Nema kućne ljubimce.</td>
-                        </tr>
-                        <tr>
-                            <td>Ne voli čokoladu.</td>
-                            <td>Boji se pauka.</td>
-                            <td>Voli peći kolačiće.</td>
-                            <td>Svira instrument.</td>
-                            <td>Alergičan je na mačke ili pse.</td>
-                        </tr>
-                        <tr>
-                            <td>Slavi rođendan u oktobru.</td>
-                            <td>Voli jesti sir.</td>
-                            <td>Igra online igre.</td>
-                            <td>Ne voli pizzu.</td>
-                            <td>Voli pjevati.</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                    <button type="button" id="preuzmiPdfBtn" class="btn-primary">Preuzmi kao PDF</button>
-                    <span id="bingoPoruka" class="form-status"></span>
+                <div class="bingo-wrap">
+                    <table class="bingo-table" id="bingoTabela">
+                        <thead>
+                            <tr>
+                                <th>B</th>
+                                <th>I</th>
+                                <th>N</th>
+                                <th>G</th>
+                                <th>O</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Putovao je van zemlje.</td>
+                                <td>Letio je avionom.</td>
+                                <td>Ima više od troje braće i sestara.</td>
+                                <td>Ima pet ili više kućnih ljubimaca.</td>
+                                <td>Voli jesti kisele krastavce.</td>
+                            </tr>
+                            <tr>
+                                <td>Igra košarku.</td>
+                                <td>Voli Disney-eve crtane filmove.</td>
+                                <td>Voli crtati.</td>
+                                <td>Voli HTML.</td>
+                                <td>Zna roniti.</td>
+                            </tr>
+                            <tr>
+                                <td>Omiljena boja je narančasta.</td>
+                                <td>Ne voli plažu.</td>
+                                <td class="free-space">SLOBODAN PROSTOR</td>
+                                <td>Dobar je u matematici.</td>
+                                <td>Nema kućne ljubimce.</td>
+                            </tr>
+                            <tr>
+                                <td>Ne voli čokoladu.</td>
+                                <td>Boji se pauka.</td>
+                                <td>Voli peći kolačiće.</td>
+                                <td>Svira instrument.</td>
+                                <td>Alergičan je na mačke ili pse.</td>
+                            </tr>
+                            <tr>
+                                <td>Slavi rođendan u oktobru.</td>
+                                <td>Voli jesti sir.</td>
+                                <td>Igra online igre.</td>
+                                <td>Ne voli pizzu.</td>
+                                <td>Voli pjevati.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="bingo-actions">
+                        <button type="button" id="preuzmiPdfBtn" class="btn-primary">Preuzmi kao PDF</button>
+                        <span id="bingoPoruka" class="form-status"></span>
+                    </div>
                 </div>
             </section>
         </article>
@@ -109,22 +112,13 @@
     <script>
         var celije = document.querySelectorAll("#bingoTabela tbody td");
         for (var i = 0; i < celije.length; i++) {
-            celije[i].style.cursor = "pointer";
             celije[i].addEventListener("click", function() {
-                if (this.dataset.oznaceno === "da") {
-                    this.dataset.oznaceno = "ne";
-                    this.style.backgroundColor = "";
-                    this.style.color = "";
-                } else {
-                    this.dataset.oznaceno = "da";
-                    this.style.backgroundColor = "#fef2f2";
-                    this.style.color = "#7f1414";
-                }
+                this.classList.toggle("marked");
             });
         }
 
         document.getElementById("preuzmiPdfBtn").addEventListener("click", function() {
-            document.getElementById("bingoPoruka").textContent = "Opcija preuzimanja u PDF biće povezana sa izvozom na svim stranicama.";
+            document.getElementById("bingoPoruka").textContent = "Izvoz u PDF biće povezan na stranicama predviđenim projektnim zadatkom.";
         });
     </script>
 </body>

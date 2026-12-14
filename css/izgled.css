@@ -232,3 +232,152 @@ body {
         justify-content: center;
     }
 }
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.95rem;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 15px;
+    border: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.data-table th {
+    background-color: var(--accent-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.data-table tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 600px;
+    margin-top: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: var(--accent-navy);
+    font-size: 0.92rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-red);
+}
+
+.btn-primary {
+    background-color: var(--primary-red);
+    color: #ffffff;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-start;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-red-dark);
+}
+
+.form-status {
+    margin-top: 10px;
+    font-weight: 600;
+    color: #15803d;
+}
+
+.bingo-wrap {
+    max-width: 820px;
+    margin: 20px auto 0;
+}
+
+.bingo-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 8px;
+}
+
+.bingo-table th {
+    background-color: var(--primary-red);
+    color: #ffffff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 12px 6px;
+    border-radius: 8px;
+    letter-spacing: 2px;
+}
+
+.bingo-table td {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 10px;
+    height: 92px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bingo-table td:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-red);
+    background-color: #ffffff;
+}
+
+.bingo-table td.free-space {
+    background-color: #fff1f2;
+    border: 2px dashed var(--primary-red);
+    color: var(--primary-red-dark);
+    font-weight: 700;
+}
+
+.bingo-table td.marked {
+    background-color: var(--accent-navy);
+    border-color: var(--accent-navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.bingo-actions {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
