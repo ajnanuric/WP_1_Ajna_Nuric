@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija Tuzla - Kanban ploča</title>
+    <link rel="stylesheet" href="css/izgled.css">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html" class="active">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html" class="active">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Student Fun Zone</span>
+                <h1>Kanban ploča</h1>
+                <p>Organizujte zadatke kroz kolone To Do, In Progress i Done prevlačenjem kartica i sačuvajte ploču u PNG, PDF ili pošaljite mailom.</p>
+            </div>
+
+            <section class="info-section">
+                <div class="kanban-toolbar">
+                    <button type="button" id="addTaskBtn" class="btn-primary">Dodaj zadatak</button>
+                    <button type="button" id="savePngBtn" class="btn-secondary">Snimi kao PNG</button>
+                    <button type="button" id="savePdfBtn" class="btn-secondary">Snimi kao PDF</button>
+                    <button type="button" id="openMailBtn" class="btn-secondary">Pošalji mailom</button>
+                    <button type="button" id="clearBoardBtn" class="btn-danger">Očisti ploču</button>
+                </div>
+
+                <div id="kanbanCaptureArea">
+                    <div class="kanban-board">
+                        <div class="kanban-column" data-status="todo">
+                            <h3>To Do</h3>
+                            <div class="task-list" id="todoList"></div>
+                        </div>
+                        <div class="kanban-column" data-status="progress">
+                            <h3>In Progress</h3>
+                            <div class="task-list" id="progressList"></div>
+                        </div>
+                        <div class="kanban-column" data-status="done">
+                            <h3>Done</h3>
+                            <div class="task-list" id="doneList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="kanbanPoruka" class="form-status" style="margin-top: 14px;"></p>
+            </section>
+        </article>
+    </main>
+
+    <div id="taskModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Dodaj zadatak</h3>
+            <input type="text" id="taskInput" placeholder="Vaš zadatak...">
+            <div class="app-modal-actions">
+                <button type="button" id="modalAddBtn" class="btn-primary">Dodaj</button>
+                <button type="button" id="modalCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clearModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Očisti cijelu ploču?</h3>
+            <p>Ova se radnja ne može poništiti.</p>
+            <div class="app-modal-actions">
+                <button type="button" id="clearYesBtn" class="btn-danger">Očisti</button>
+                <button type="button" id="clearNoBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mailModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Pošalji mailom</h3>
+            <p>Unesite e-mail adresu primaoca za slanje pregleda Kanban ploče.</p>
+            <input type="email" id="mailRecipientInput" placeholder="primjer@email.com">
+            <div class="app-modal-actions">
+                <button type="button" id="mailSendBtn" class="btn-primary">Pošalji</button>
+                <button type="button" id="mailCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+    </footer>
+
+    <script>
+        var STORAGE_KEY = "ipi_kanban_ploca_v1";
+
+        var taskModal = document.getElementById("taskModal");
+        var clearModal = document.getElementById("clearModal");
+        var mailModal = document.getElementById("mailModal");
+        var taskInput = document.getElementById("taskInput");
+        var mailInput = document.getElementById("mailRecipientInput");
+        var porukaEl = document.getElementById("kanbanPoruka");
+
+        var todoList = document.getElementById("todoList");
+        var progressList = document.getElementById("progressList");
+        var doneList = document.getElementById("doneList");
+
+        var draggedTask = null;
+
+        function sacuvajStanje() {
+            var podaci = {
+                todo: [],
+                progress: [],
+                done: []
+            };
+
+            todoList.querySelectorAll(".kanban-task").forEach(function(el) {
+                podaci.todo.push(el.textContent);
+            });
+            progressList.querySelectorAll(".kanban-task").forEach(function(el) {
+                podaci.progress.push(el.textContent);
+            });
+            doneList.querySelectorAll(".kanban-task").forEach(function(el) {
+                podaci.done.push(el.textContent);
+            });
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(podaci));
+        }
+
+        function kreirajKarticu(tekst) {
+            var div = document.createElement("div");
+            div.className = "kanban-task";
+            div.draggable = true;
+            div.textContent = tekst;
+
+            div.addEventListener("dragstart", function() {
+                draggedTask = this;
+                this.classList.add("dragging");
+            });
+
+            div.addEventListener("dragend", function() {
+                this.classList.remove("dragging");
+                draggedTask = null;
+                sacuvajStanje();
+            });
+
+            return div;
+        }
+
+        function ucitajStanje() {
+            todoList.innerHTML = "";
+            progressList.innerHTML = "";
+            doneList.innerHTML = "";
+
+            var sacuvano = localStorage.getItem(STORAGE_KEY);
+            if (sacuvano) {
+                var podaci = JSON.parse(sacuvano);
+                (podaci.todo || []).forEach(function(t) { todoList.appendChild(kreirajKarticu(t)); });
+                (podaci.progress || []).forEach(function(t) { progressList.appendChild(kreirajKarticu(t)); });
+                (podaci.done || []).forEach(function(t) { doneList.appendChild(kreirajKarticu(t)); });
+                return;
+            }
+
+            todoList.appendChild(kreirajKarticu("Uskladiti stranice u Student Fun Zone"));
+            todoList.appendChild(kreirajKarticu("Pripremiti README i PDF izvještaj"));
+            progressList.appendChild(kreirajKarticu("Izrada Kanban ploče i izvoza"));
+            doneList.appendChild(kreirajKarticu("Postavka početne strukture i Git repozitorija"));
+            sacuvajStanje();
+        }
+
+        document.querySelectorAll(".task-list").forEach(function(lista) {
+            lista.addEventListener("dragover", function(e) {
+                e.preventDefault();
+            });
+
+            lista.addEventListener("drop", function(e) {
+                e.preventDefault();
+                if (draggedTask) {
+                    this.appendChild(draggedTask);
+                    sacuvajStanje();
+                }
+            });
+        });
+
+        document.getElementById("addTaskBtn").addEventListener("click", function() {
+            taskInput.value = "";
+            taskModal.classList.add("open");
+            taskInput.focus();
+        });
+
+        document.getElementById("modalCancelBtn").addEventListener("click", function() {
+            taskModal.classList.remove("open");
+        });
+
+        document.getElementById("modalAddBtn").addEventListener("click", function() {
+            var naziv = taskInput.value.trim();
+            if (!naziv) return;
+            todoList.appendChild(kreirajKarticu(naziv));
+            sacuvajStanje();
+            taskModal.classList.remove("open");
+            porukaEl.textContent = "Zadatak je dodat u To Do kolonu.";
+        });
+
+        document.getElementById("clearBoardBtn").addEventListener("click", function() {
+            clearModal.classList.add("open");
+        });
+
+        document.getElementById("clearNoBtn").addEventListener("click", function() {
+            clearModal.classList.remove("open");
+        });
+
+        document.getElementById("clearYesBtn").addEventListener("click", function() {
+            todoList.innerHTML = "";
+            progressList.innerHTML = "";
+            doneList.innerHTML = "";
+            sacuvajStanje();
+            clearModal.classList.remove("open");
+            porukaEl.textContent = "Kanban ploča je očišćena.";
+        });
+
+        document.getElementById("savePngBtn").addEventListener("click", function() {
+            var meta = document.getElementById("kanbanCaptureArea");
+            html2canvas(meta).then(function(canvas) {
+                var link = document.createElement("a");
+                link.download = "kanban-ploca.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                porukaEl.textContent = "Kanban ploča je snimljena kao PNG.";
+            });
+        });
+
+        document.getElementById("savePdfBtn").addEventListener("click", function() {
+            var meta = document.getElementById("kanbanCaptureArea");
+            html2canvas(meta).then(function(canvas) {
+                var imgData = canvas.toDataURL("image/png");
+                var jsPDFConstructor = window.jspdf.jsPDF;
+                var pdf = new jsPDFConstructor("l", "mm", "a4");
+                var pageWidth = pdf.internal.pageSize.getWidth();
+                var pageHeight = (canvas.height * pageWidth) / canvas.width;
+                pdf.addImage(imgData, "PNG", 0, 10, pageWidth, pageHeight);
+                pdf.save("kanban-ploca.pdf");
+                porukaEl.textContent = "Kanban ploča je snimljena kao PDF.";
+            });
+        });
+
+        document.getElementById("openMailBtn").addEventListener("click", function() {
+            mailInput.value = "";
+            mailModal.classList.add("open");
+            mailInput.focus();
+        });
+
+        document.getElementById("mailCancelBtn").addEventListener("click", function() {
+            mailModal.classList.remove("open");
+        });
+
+        document.getElementById("mailSendBtn").addEventListener("click", function() {
+            var primalac = mailInput.value.trim();
+            if (!primalac) return;
+            var subject = encodeURIComponent("Kanban ploca - IPI Akademija");
+            var body = encodeURIComponent("Pozdrav,\n\nSaljem pregled zadataka sa Kanban ploce.");
+            window.location.href = "mailto:" + encodeURIComponent(primalac) + "?subject=" + subject + "&body=" + body;
+            mailModal.classList.remove("open");
+            porukaEl.textContent = "Pokrenut e-mail klijent za primaoca: " + primalac;
+        });
+
+        ucitajStanje();
+    </script>
+</body>
+</html>
