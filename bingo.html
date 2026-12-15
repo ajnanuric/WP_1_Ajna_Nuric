@@ -6,148 +6,184 @@
     <title>IPI Akademija Tuzla - Bingo Challenge</title>
     <link rel="stylesheet" href="css/izgled.css">
     <style>
-        .bingo-poster-wrap {
-            max-width: 820px;
-            margin: 18px auto 0;
+        .bingo-toolbar {
             display: flex;
-            justify-content: center;
-        }
-
-        .bingo-card-frame {
-            width: 100%;
-            border: 4px solid var(--accent-navy);
-            background-color: #ffffff;
-            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-        }
-
-        .bingo-top-header {
-            background-color: var(--primary-red);
-            border-bottom: 4px solid var(--accent-navy);
-            padding: 18px 16px 22px;
-            display: flex;
-            justify-content: space-around;
+            flex-wrap: wrap;
             align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: #f8fafc;
+            border: 2px solid var(--accent-navy);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }
+
+        .bingo-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bingo-pill {
+            background-color: var(--accent-navy);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        .bingo-pill.red {
+            background-color: var(--primary-red);
+        }
+
+        .bingo-actions {
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
-        .bingo-letter-bubble {
-            width: 74px;
-            height: 74px;
-            border-radius: 50%;
-            background-color: #09090b;
+        .bingo-banner-alert {
+            display: none;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--accent-navy) 100%);
             color: #ffffff;
+            border: 2px solid #0f172a;
+            border-radius: 12px;
+            padding: 11px 16px;
+            margin-bottom: 16px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            text-align: center;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
+        }
+
+        .bingo-banner-alert.visible {
+            display: block;
+        }
+
+        .bingo-board-shell {
+            background-color: #0f172a;
+            border: 4px solid #0f172a;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+        }
+
+        .bingo-letters-header {
+            background-color: var(--primary-red);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            justify-items: center;
+            padding: 18px 10px 22px;
+            border-bottom: 4px solid #0f172a;
+        }
+
+        .bingo-letter-circle {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background-color: #050505;
+            color: #ffffff;
+            font-size: 1.9rem;
+            font-weight: 900;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.35rem;
-            font-weight: 900;
-            line-height: 1;
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
             user-select: none;
         }
 
-        .bingo-letter-bubble:nth-child(odd) {
+        .bingo-letter-circle:nth-child(odd) {
             transform: translateY(-7px);
         }
 
-        .bingo-letter-bubble:nth-child(even) {
-            transform: translateY(7px);
+        .bingo-letter-circle:nth-child(even) {
+            transform: translateY(8px);
         }
 
-        .bingo-matrix-table {
-            width: 100%;
-            table-layout: fixed;
-            border-collapse: collapse;
+        .bingo-grid-wrap {
+            background-color: #e2e8f0;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
         }
 
-        .bingo-matrix-table td {
-            position: relative;
-            border: 2px solid var(--accent-navy);
-            height: 104px;
-            padding: 8px 6px;
-            text-align: center;
-            vertical-align: middle;
-            font-size: 0.84rem;
-            line-height: 1.28;
-            font-weight: 700;
-            color: #0f172a;
+        .bingo-cell {
             background-color: #ffffff;
+            border: 2px solid #1e293b;
+            border-radius: 13px;
+            min-height: 104px;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
             cursor: pointer;
-            overflow: hidden;
+            position: relative;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .bingo-cell:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-red);
+            box-shadow: 0 6px 12px rgba(15, 23, 42, 0.12);
         }
 
         .bingo-cell-text {
-            position: relative;
-            z-index: 2;
-            display: inline-block;
-        }
-
-        .bingo-matrix-table td:hover {
-            background-color: #f8fafc;
-        }
-
-        .bingo-matrix-table td.bingo-star-cell {
-            background-color: #ffffff;
-            padding: 4px;
-        }
-
-        .bingo-star-svg {
-            width: 68px;
-            height: 68px;
-            display: block;
-            margin: 0 auto 2px;
-        }
-
-        .bingo-free-label {
-            display: block;
-            font-size: 0.66rem;
+            font-size: 0.84rem;
             font-weight: 800;
-            letter-spacing: 0.4px;
+            line-height: 1.3;
+            color: #0f172a;
+        }
+
+        .bingo-cell.signed {
+            background: linear-gradient(155deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: var(--accent-navy);
+        }
+
+        .bingo-cell.bingo-win {
+            background: linear-gradient(155deg, #fee2e2 0%, #dbeafe 100%);
+            border: 2.5px solid var(--primary-red);
+            box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.25);
+        }
+
+        .bingo-initials-badge {
+            margin-top: 7px;
+            background-color: var(--primary-red);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .bingo-cell.bingo-win .bingo-initials-badge {
+            background-color: var(--accent-navy);
+        }
+
+        .bingo-modal-error {
             color: var(--primary-red);
+            font-size: 0.82rem;
+            font-weight: 800;
+            min-height: 18px;
+            margin: 6px 0 0;
         }
 
-        .bingo-matrix-table td.bingo-selected::before {
-            content: "";
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 82px;
-            height: 82px;
-            transform: translate(-50%, -50%) rotate(-5deg);
-            background-color: rgba(30, 58, 138, 0.28);
-            border: 2px solid var(--accent-navy);
-            border-radius: 47% 53% 49% 51% / 51% 46% 54% 49%;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        .bingo-controls {
-            max-width: 820px;
-            margin: 18px auto 0;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        @media (max-width: 680px) {
-            .bingo-letter-bubble {
-                width: 50px;
-                height: 50px;
-                font-size: 1.55rem;
+        @media (max-width: 720px) {
+            .bingo-letter-circle {
+                width: 48px;
+                height: 48px;
+                font-size: 1.4rem;
             }
-            .bingo-matrix-table td {
-                height: 82px;
-                font-size: 0.72rem;
-                padding: 4px;
-            }
-            .bingo-matrix-table td.bingo-selected::before {
-                width: 64px;
-                height: 64px;
-            }
-            .bingo-star-svg {
-                width: 44px;
-                height: 44px;
+            .bingo-grid-wrap {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
     </style>
@@ -192,98 +228,272 @@
             </div>
 
             <section class="info-section">
-                <div class="bingo-poster-wrap">
-                    <div class="bingo-card-frame" id="bingoCaptureBox">
-                        <div class="bingo-top-header" aria-label="BINGO">
-                            <span class="bingo-letter-bubble">B</span>
-                            <span class="bingo-letter-bubble">I</span>
-                            <span class="bingo-letter-bubble">N</span>
-                            <span class="bingo-letter-bubble">G</span>
-                            <span class="bingo-letter-bubble">O</span>
-                        </div>
-
-                        <table class="bingo-matrix-table" id="bingoTabela">
-                            <tbody>
-                                <tr>
-                                    <td>Putovao je van zemlje.</td>
-                                    <td>Letio je avionom.</td>
-                                    <td>Ima više od troje braće i sestara.</td>
-                                    <td>Ima pet ili više kućnih ljubimaca.</td>
-                                    <td>Voli jesti kisele krastavce.</td>
-                                </tr>
-                                <tr>
-                                    <td>Igra košarku.</td>
-                                    <td>Voli Disney-eve crtane filmove.</td>
-                                    <td>Voli crtati.</td>
-                                    <td>Voli HTML.</td>
-                                    <td>Zna roniti.</td>
-                                </tr>
-                                <tr>
-                                    <td>Omiljena boja je narančasta.</td>
-                                    <td>Ne voli plažu.</td>
-                                    <td class="bingo-star-cell">
-                                        <svg class="bingo-star-svg" viewBox="0 0 100 100" aria-hidden="true">
-                                            <polygon points="50,6 63,35 95,38 71,59 78,90 50,74 22,90 29,59 5,38 37,35" fill="#ff0000" stroke="#09090b" stroke-width="4" stroke-linejoin="round"/>
-                                            <ellipse cx="42" cy="48" rx="7" ry="9" fill="#ffffff" stroke="#09090b" stroke-width="3"/>
-                                            <ellipse cx="58" cy="48" rx="7" ry="9" fill="#ffffff" stroke="#09090b" stroke-width="3"/>
-                                            <circle cx="43" cy="49" r="3" fill="#09090b"/>
-                                            <circle cx="57" cy="49" r="3" fill="#09090b"/>
-                                            <path d="M 38 62 Q 50 73 62 62 Z" fill="#ffffff" stroke="#09090b" stroke-width="2.5" stroke-linejoin="round"/>
-                                        </svg>
-                                        <span class="bingo-free-label">SLOBODAN PROSTOR</span>
-                                    </td>
-                                    <td>Dobar je u matematici.</td>
-                                    <td>Nema kućne ljubimce.</td>
-                                </tr>
-                                <tr>
-                                    <td>Ne voli čokoladu.</td>
-                                    <td>Boji se pauka.</td>
-                                    <td>Voli peći kolačiće.</td>
-                                    <td>Svira instrument.</td>
-                                    <td>Alergičan je na mačke ili pse.</td>
-                                </tr>
-                                <tr>
-                                    <td>Slavi rođendan u oktobru.</td>
-                                    <td>Voli jesti sir.</td>
-                                    <td>Igra online igre.</td>
-                                    <td>Ne voli pizzu.</td>
-                                    <td>Voli pjevati.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                <div class="bingo-toolbar">
+                    <div class="bingo-stats">
+                        <span class="bingo-pill" id="signedCountPill">Potpisano: 0 / 25</span>
+                        <span class="bingo-pill red" id="bingoLinesPill">BINGO linije: 0</span>
+                    </div>
+                    <div class="bingo-actions">
+                        <button type="button" id="shuffleBingoBtn" class="btn-secondary">Nova kartica</button>
+                        <button type="button" id="resetBingoBtn" class="btn-danger">Resetuj potpise</button>
                     </div>
                 </div>
 
-                <div class="bingo-controls">
-                    <button type="button" id="preuzmiPdfBtn" class="btn-primary">Preuzmi kao PDF</button>
-                    <span id="bingoPoruka" class="form-status"></span>
+                <div id="bingoWinBanner" class="bingo-banner-alert"></div>
+
+                <div class="bingo-board-shell">
+                    <div class="bingo-letters-header" aria-hidden="true">
+                        <div class="bingo-letter-circle">B</div>
+                        <div class="bingo-letter-circle">I</div>
+                        <div class="bingo-letter-circle">N</div>
+                        <div class="bingo-letter-circle">G</div>
+                        <div class="bingo-letter-circle">O</div>
+                    </div>
+
+                    <div class="bingo-grid-wrap" id="bingoGrid"></div>
                 </div>
             </section>
         </article>
     </main>
+
+    <div id="signModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Upis inicijala</h3>
+            <p id="signModalPrompt"></p>
+            <input type="text" id="initialsInput" maxlength="4" placeholder="Npr. AN">
+            <p id="signModalError" class="bingo-modal-error"></p>
+            <div class="app-modal-actions">
+                <button type="button" id="saveInitialsBtn" class="btn-primary">Sačuvaj</button>
+                <button type="button" id="removeInitialsBtn" class="btn-danger">Ukloni potpis</button>
+                <button type="button" id="cancelInitialsBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
 
     <footer class="site-footer">
         <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
     </footer>
 
     <script>
-        var polja = document.querySelectorAll("#bingoTabela tbody td");
-        for (var i = 0; i < polja.length; i++) {
-            var omot = document.createElement("span");
-            omot.className = "bingo-cell-text";
-            while (polja[i].firstChild) {
-                omot.appendChild(polja[i].firstChild);
-            }
-            polja[i].appendChild(omot);
+        var STORAGE_KEY = "ipi_bingo_challenge_v1";
 
-            polja[i].addEventListener("click", function() {
-                this.classList.toggle("bingo-selected");
-            });
+        var SVI_USLOVI = [
+            "Putovao je van zemlje.",
+            "Letio je avionom.",
+            "Ima više od troje braće i sestara.",
+            "Ima pet ili više kućnih ljubimaca.",
+            "Voli jesti kisele krastavce.",
+            "Igra košarku.",
+            "Voli Disney-eve crtane filmove.",
+            "Voli crtati.",
+            "Voli HTML.",
+            "Zna roniti.",
+            "Omiljena boja mu je narandžasta.",
+            "Ne voli plažu.",
+            "Dobar je u matematici.",
+            "Nema kućne ljubimce.",
+            "Ne voli čokoladu.",
+            "Boji se pauka.",
+            "Voli peći kolače.",
+            "Svira neki instrument.",
+            "Alergičan je na mačke ili pse.",
+            "Voli jesti salatu.",
+            "Rođen je u decembru.",
+            "Voli kampovanje.",
+            "Nikada nije slomio nijednu kost.",
+            "Ima starijeg brata.",
+            "Gleda serije do kasno u noć."
+        ];
+
+        var POBJEDNICKE_LINIJE = [
+            [0, 1, 2, 3, 4],
+            [5, 6, 7, 8, 9],
+            [10, 11, 12, 13, 14],
+            [15, 16, 17, 18, 19],
+            [20, 21, 22, 23, 24],
+            [0, 5, 10, 15, 20],
+            [1, 6, 11, 16, 21],
+            [2, 7, 12, 17, 22],
+            [3, 8, 13, 18, 23],
+            [4, 9, 14, 19, 24],
+            [0, 6, 12, 18, 24],
+            [4, 8, 12, 16, 20]
+        ];
+
+        var gridEl = document.getElementById("bingoGrid");
+        var signedCountEl = document.getElementById("signedCountPill");
+        var bingoLinesEl = document.getElementById("bingoLinesPill");
+        var winBannerEl = document.getElementById("bingoWinBanner");
+
+        var signModal = document.getElementById("signModal");
+        var signPrompt = document.getElementById("signModalPrompt");
+        var initialsInput = document.getElementById("initialsInput");
+        var signError = document.getElementById("signModalError");
+        var removeBtn = document.getElementById("removeInitialsBtn");
+
+        var aktivniIndeks = -1;
+        var stanje = {
+            uslovi: SVI_USLOVI.slice(),
+            potpisi: new Array(25).fill("")
+        };
+
+        function sacuvajStanje() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stanje));
         }
 
-        document.getElementById("preuzmiPdfBtn").addEventListener("click", function() {
-            document.getElementById("bingoPoruka").textContent = "PDF izvoz će biti povezan na svim označenim stranicama.";
+        function ucitajStanje() {
+            var sacuvano = localStorage.getItem(STORAGE_KEY);
+            if (sacuvano) {
+                var parsed = JSON.parse(sacuvano);
+                if (parsed && Array.isArray(parsed.uslovi) && parsed.uslovi.length === 25) {
+                    stanje = parsed;
+                    return;
+                }
+            }
+            sacuvajStanje();
+        }
+
+        function pronadjiPobjednickaPolja() {
+            var pobjednicka = {};
+            var brojLinija = 0;
+
+            POBJEDNICKE_LINIJE.forEach(function(linija) {
+                var kompletna = linija.every(function(idx) {
+                    return Boolean(stanje.potpisi[idx]);
+                });
+                if (kompletna) {
+                    brojLinija++;
+                    linija.forEach(function(idx) {
+                        pobjednicka[idx] = true;
+                    });
+                }
+            });
+
+            return { polja: pobjednicka, brojLinija: brojLinija };
+        }
+
+        function prikaziTablu() {
+            gridEl.innerHTML = "";
+            var rezultat = pronadjiPobjednickaPolja();
+            var potpisanoUkupno = 0;
+
+            stanje.uslovi.forEach(function(tekst, idx) {
+                var potpis = stanje.potpisi[idx] || "";
+                if (potpis) potpisanoUkupno++;
+
+                var cell = document.createElement("button");
+                cell.type = "button";
+                cell.className = "bingo-cell";
+                if (potpis) cell.classList.add("signed");
+                if (rezultat.polja[idx]) cell.classList.add("bingo-win");
+
+                var spanTekst = document.createElement("span");
+                spanTekst.className = "bingo-cell-text";
+                spanTekst.textContent = tekst;
+                cell.appendChild(spanTekst);
+
+                if (potpis) {
+                    var badge = document.createElement("span");
+                    badge.className = "bingo-initials-badge";
+                    badge.textContent = potpis;
+                    cell.appendChild(badge);
+                }
+
+                cell.addEventListener("click", function() {
+                    otvoriModalZaPolje(idx);
+                });
+
+                gridEl.appendChild(cell);
+            });
+
+            signedCountEl.textContent = "Potpisano: " + potpisanoUkupno + " / 25";
+            bingoLinesEl.textContent = "BINGO linije: " + rezultat.brojLinija;
+
+            if (rezultat.brojLinija > 0) {
+                winBannerEl.textContent = "BINGO! Ostvareno linija: " + rezultat.brojLinija + ".";
+                winBannerEl.classList.add("visible");
+            } else {
+                winBannerEl.classList.remove("visible");
+            }
+        }
+
+        function otvoriModalZaPolje(idx) {
+            aktivniIndeks = idx;
+            signPrompt.textContent = stanje.uslovi[idx];
+            initialsInput.value = stanje.potpisi[idx] || "";
+            signError.textContent = "";
+            removeBtn.style.display = stanje.potpisi[idx] ? "inline-flex" : "none";
+            signModal.classList.add("open");
+            initialsInput.focus();
+        }
+
+        document.getElementById("saveInitialsBtn").addEventListener("click", function() {
+            if (aktivniIndeks < 0) return;
+            var vrijednost = initialsInput.value.trim().toUpperCase();
+            if (!vrijednost) {
+                signError.textContent = "Unesite inicijale (npr. AN).";
+                return;
+            }
+
+            var brojPojavljivanja = 0;
+            stanje.potpisi.forEach(function(p, idx) {
+                if (idx !== aktivniIndeks && p === vrijednost) {
+                    brojPojavljivanja++;
+                }
+            });
+
+            if (brojPojavljivanja >= 2) {
+                signError.textContent = "Osoba \"" + vrijednost + "\" je već potpisala maksimalna 2 polja.";
+                return;
+            }
+
+            stanje.potpisi[aktivniIndeks] = vrijednost;
+            sacuvajStanje();
+            prikaziTablu();
+            signModal.classList.remove("open");
         });
+
+        removeBtn.addEventListener("click", function() {
+            if (aktivniIndeks < 0) return;
+            stanje.potpisi[aktivniIndeks] = "";
+            sacuvajStanje();
+            prikaziTablu();
+            signModal.classList.remove("open");
+        });
+
+        document.getElementById("cancelInitialsBtn").addEventListener("click", function() {
+            signModal.classList.remove("open");
+        });
+
+        initialsInput.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                document.getElementById("saveInitialsBtn").click();
+            }
+        });
+
+        document.getElementById("resetBingoBtn").addEventListener("click", function() {
+            stanje.potpisi = new Array(25).fill("");
+            sacuvajStanje();
+            prikaziTablu();
+        });
+
+        document.getElementById("shuffleBingoBtn").addEventListener("click", function() {
+            var kopija = SVI_USLOVI.slice();
+            for (var i = kopija.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = kopija[i];
+                kopija[i] = kopija[j];
+                kopija[j] = temp;
+            }
+            stanje.uslovi = kopija;
+            stanje.potpisi = new Array(25).fill("");
+            sacuvajStanje();
+            prikaziTablu();
+        });
+
+        ucitajStanje();
+        prikaziTablu();
     </script>
 </body>
 </html>

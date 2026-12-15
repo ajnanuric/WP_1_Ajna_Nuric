@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IPI Akademija - Kontakt</title>
+    <title>IPI Akademija Tuzla - Kontakt</title>
     <link rel="stylesheet" href="css/izgled.css">
 </head>
 <body>
@@ -17,8 +17,8 @@
             </div>
             <nav aria-label="Glavna navigacija">
                 <ul class="nav-list">
-                    <li><a href="index.html">O kursevima</a></li>
-                    <li><a href="popis.html">Popis kurseva</a></li>
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
                     <li><a href="raspored.html">Raspored</a></li>
                     <li class="dropdown">
                         <a href="studentfunzone.html">Student Fun Zone &#9662;</a>
@@ -42,50 +42,84 @@
             <div class="hero-banner">
                 <span class="tag">Studentska služba i informacije</span>
                 <h1>Kontaktirajte nas</h1>
-                <p>Pošaljite upit za prijavu na kurseve ili dodatne informacije o nastavi na IPI Akademiji.</p>
+                <p>Pošaljite upit za studijske programe, upis ili dodatne informacije o nastavi na IPI Akademiji u Tuzli.</p>
             </div>
+
             <section class="info-section">
-                <h2>Kontakt forma</h2>
-                <p>Adresa: Kulina bana 2, 75000 Tuzla | E-mail: <strong>info@ipi-akademija.ba</strong></p>
-                <form id="kontaktForma" class="contact-form">
-                    <div class="form-group">
-                        <label for="ime">Ime i prezime</label>
-                        <input type="text" id="ime" required placeholder="Unesite ime i prezime">
-                    </div>
-                    <div class="form-group">
-                        <label for="email">E-mail adresa</label>
-                        <input type="email" id="email" required placeholder="ime@primjer.ba">
-                    </div>
-                    <div class="form-group">
-                        <label for="kurs">Odaberite kurs</label>
-                       <select id="kurs" name="kurs">
-    <option value="Informatika i računarstvo">Informatika i računarstvo</option>
+                <h2 class="section-heading">Kontakt forma</h2>
+
+                <div class="contact-split-grid">
+                    <div class="contact-form-panel">
+                        <form id="kontaktForma">
+                            <div class="form-group">
+                                <label for="imePrezime">Ime i prezime</label>
+                                <input type="text" id="imePrezime" name="imePrezime" placeholder="Unesite ime i prezime" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">E-mail adresa</label>
+                                <input type="email" id="email" name="email" placeholder="ime@primjer.ba" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="kurs">Odaberite program ili predmet</label>
+                                <select id="kurs" name="kurs">
+                                    <option value="Informatika i računarstvo">Informatika i računarstvo</option>
     <option value="Informacione tehnologije">Informacione tehnologije</option>
     <option value="Savremeno poslovanje i informatički menadžment">Savremeno poslovanje i informatički menadžment</option>
     <option value="Tržišne komunikacije">Tržišne komunikacije</option>
-    
-</select>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="poruka">Poruka</label>
+                                <textarea id="poruka" name="poruka" rows="4" placeholder="Napišite vaš upit..." required></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">Pošalji upit</button>
+                                <span id="statusPoruka" class="form-status"></span>
+                            </div>
+                        </form>
                     </div>
-                    <div class="form-group">
-                        <label for="poruka">Poruka</label>
-                        <textarea id="poruka" rows="4" required placeholder="Vaše pitanje ili napomena..."></textarea>
-                    </div>
-                    <button type="submit" class="btn-primary">Pošalji upit</button>
-                    <p id="statusPoruka" class="form-status"></p>
-                </form>
+
+                    <aside class="contact-info-panel">
+                        <h3>Informacije o Akademiji</h3>
+                        <ul class="contact-info-list">
+                            <li>
+                                <strong>Adresa</strong>
+                                Kulina bana 2, 75000 Tuzla, Bosna i Hercegovina
+                            </li>
+                            <li>
+                                <strong>E-mail</strong>
+                                info@ipi-akademija.ba
+                            </li>
+                            <li>
+                                <strong>Studentska služba</strong>
+                                Ponedjeljak – petak: 08:00 – 16:00
+                            </li>
+                            <li>
+                                <strong>Studijski ciklusi</strong>
+                                Trogodišnji (180 ECTS) i četverogodišnji (240 ECTS)
+                            </li>
+                        </ul>
+                    </aside>
+                </div>
             </section>
         </article>
     </main>
 
     <footer class="site-footer">
-        <p>&copy; 2026 Internacionalna poslovno-informaciona akademija Tuzla | Web programiranje</p>
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
     </footer>
 
     <script>
         document.getElementById("kontaktForma").addEventListener("submit", function(e) {
             e.preventDefault();
-            var ime = document.getElementById("ime").value.trim();
-            document.getElementById("statusPoruka").textContent = "Hvala, " + ime + "! Vaš upit je uspješno evidentiran.";
+            var ime = document.getElementById("imePrezime").value.trim();
+            var program = document.getElementById("kurs").value;
+            var statusEl = document.getElementById("statusPoruka");
+            statusEl.textContent = "Upit za \"" + program + "\" je pripremljen (" + ime + ").";
             this.reset();
         });
     </script>
