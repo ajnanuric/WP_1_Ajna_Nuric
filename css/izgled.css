@@ -600,3 +600,35 @@ body {
 .btn-small-remove:hover {
     background-color: #b91c1c;
 }
+.main-container {
+    max-width: 1040px;
+    margin: 22px auto;
+    padding: 0 16px;
+}
+
+.content-card {
+    padding: 20px 24px;
+    border-radius: 14px;
+}
+
+.hero-banner {
+    padding: 20px 22px;
+    border-radius: 12px;
+}
+
+.hero-banner h1 {
+    font-size: 1.75rem;
+}
+
+.hero-banner p {
+    font-size: 0.95rem;
+}
+
+.site-logo-img {
+    max-height: 76px;
+    width: auto;
+    border-radius: 10px;
+    background-color: #ffffff;
+    padding: 6px 10px;
+    border: 2px solid var(--accent-navy);
+}

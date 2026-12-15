@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPI Akademija Tuzla - Interaktivni Akvarijum</title>
+    <link rel="stylesheet" href="css/izgled.css">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+        .aq-top-bar {
+            background-color: #f8fafc;
+            border: 2px solid var(--accent-navy);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 4px 4px 0 rgba(185, 28, 28, 0.16);
+        }
+
+        .aq-top-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .aq-select,
+        .aq-color-input {
+            border: 2px solid var(--accent-navy);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #0f172a;
+            background-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .aq-color-input {
+            padding: 2px;
+            width: 42px;
+            height: 32px;
+        }
+
+        .aq-stage-frame {
+            position: relative;
+            border: 4px solid var(--accent-navy);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.24);
+        }
+
+        .aq-scene {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            background: radial-gradient(circle at 65% 12%, rgba(96, 165, 250, 0.24) 0%, rgba(30, 58, 138, 0.55) 45%, #09132c 100%);
+            overflow: hidden;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+
+        .aq-hud-left {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .aq-hud-right {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 12;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 9px;
+        }
+
+        .aq-counter-badge {
+            background-color: rgba(15, 23, 42, 0.78);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .aq-circle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            background-color: rgba(15, 23, 42, 0.72);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .aq-circle-btn:hover {
+            background-color: var(--primary-red);
+            border-color: #ffffff;
+            transform: scale(1.08);
+        }
+
+        .aq-circle-btn.navy:hover {
+            background-color: #2563eb;
+        }
+
+        .aq-seabed-svg {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 165px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .aq-item {
+            position: absolute;
+            z-index: 6;
+            cursor: grab;
+            touch-action: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .aq-item:active {
+            cursor: grabbing;
+            z-index: 25;
+        }
+
+        .aq-item-del {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            background-color: var(--primary-red);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .aq-item-label {
+            margin-top: 2px;
+            background-color: rgba(9, 19, 44, 0.72);
+            color: #e2e8f0;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .aq-bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(147, 197, 253, 0.22));
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            pointer-events: none;
+            z-index: 4;
+            animation: aqBubbleFloat linear infinite;
+        }
+
+        @keyframes aqBubbleFloat {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.85;
+            }
+            50% {
+                transform: translateY(-190px) translateX(7px);
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-390px) translateX(-5px);
+                opacity: 0;
+            }
+        }
+
+        .aq-food {
+            position: absolute;
+            width: 8px;
+            height: 6px;
+            border-radius: 45% 55% 40% 60%;
+            background-color: #f87171;
+            border: 1px solid #ffffff;
+            pointer-events: none;
+            z-index: 9;
+        }
+
+        .aq-export-bar {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-container">
+            <div class="logo">
+                <a href="index.html">
+                    <span class="logo-badge">IPI</span>
+                    <span class="logo-text">Akademija Tuzla</span>
+                </a>
+            </div>
+            <nav aria-label="Glavna navigacija">
+                <ul class="nav-list">
+                    <li><a href="index.html">O Akademiji</a></li>
+                    <li><a href="popis.html">Studijski programi</a></li>
+                    <li><a href="raspored.html">Raspored</a></li>
+                    <li class="dropdown">
+                        <a href="studentfunzone.html" class="active">Student Fun Zone &#9662;</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="bingo.html">Bingo</a></li>
+                            <li><a href="kviz.html">Kviz</a></li>
+                            <li><a href="kanban.html">Kanban ploča</a></li>
+                            <li><a href="visionboard.html">Visual Board</a></li>
+                            <li><a href="whiteboard.html">Interaktivni Whiteboard</a></li>
+                            <li><a href="akvarijum.html" class="active">Akvarijum</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="kontakt.html">Kontakt</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <article class="content-card">
+            <div class="hero-banner">
+                <span class="tag">Student Fun Zone</span>
+                <h1>Interaktivni Akvarijum</h1>
+                <p>Dodaj ribe i dekoracije, pomjeraj ih slobodno po sceni, mijenjaj pozadinu vode, hrani ribe i sačuvaj prikaz.</p>
+            </div>
+
+            <section class="info-section">
+                <div class="aq-top-bar">
+                    <div class="aq-top-group">
+                        <select id="fishSelect" class="aq-select" aria-label="Odabir ribe">
+                            <option value="betta">Betta riba (Površina)</option>
+                            <option value="neonka">Neonka (Površina)</option>
+                            <option value="klaun">Klaun ribica (Sredina)</option>
+                            <option value="zlatna">Zlatna ribica (Sredina)</option>
+                            <option value="skalar">Skalar (Sredina)</option>
+                            <option value="som">Som čistač (Dno)</option>
+                        </select>
+                        <button type="button" id="addFishBtn" class="btn-primary">+ Riba</button>
+
+                        <select id="decorSelect" class="aq-select" aria-label="Odabir dekoracije">
+                            <option value="trava">Visoka trava</option>
+                            <option value="koral">Koralni grm</option>
+                            <option value="stijena">Morska stijena</option>
+                            <option value="skoljka">Školjka</option>
+                        </select>
+                        <button type="button" id="addDecorBtn" class="btn-primary">+ Dekoracija</button>
+                    </div>
+
+                    <div class="aq-top-group">
+                        <button type="button" id="cycleBgBtn" class="btn-secondary">Boja vode</button>
+                        <input type="color" id="waterPicker" class="aq-color-input" value="#1e3a8a" title="Odaberi boju vode">
+                        <button type="button" id="feedBtn" class="btn-secondary">Nahrani</button>
+                        <button type="button" id="clearBtn" class="btn-danger">Očisti</button>
+                    </div>
+                </div>
+
+                <div class="aq-stage-frame" id="aquariumCaptureArea">
+                    <div class="aq-scene" id="aquariumScene">
+                        <div class="aq-hud-left">
+                            <button type="button" class="aq-circle-btn" id="hudAddFish" title="Dodaj ribu">+</button>
+                            <button type="button" class="aq-circle-btn navy" id="hudAddDecor" title="Dodaj dekoraciju">✿</button>
+                            <button type="button" class="aq-circle-btn" id="hudFeed" title="Nahrani ribe">✦</button>
+                        </div>
+
+                        <div class="aq-hud-right">
+                            <span class="aq-counter-badge" id="aqCounter">0 elemenata</span>
+                            <button type="button" class="aq-circle-btn navy" id="hudBg" title="Promijeni vodu">◐</button>
+                            <button type="button" class="aq-circle-btn" id="hudClear" title="Očisti akvarijum">×</button>
+                        </div>
+
+                        <svg class="aq-seabed-svg" viewBox="0 0 1000 170" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M 0 92 Q 160 65 320 96 T 660 88 T 1000 95 L 1000 170 L 0 170 Z" fill="#1e293b"/>
+                            <path d="M 0 112 Q 210 92 430 118 T 820 108 T 1000 116 L 1000 170 L 0 170 Z" fill="#475569"/>
+                            <path d="M 0 132 Q 250 118 500 136 T 1000 128 L 1000 170 L 0 170 Z" fill="#cbd5e1"/>
+                            <polygon points="80,128 155,68 245,95 290,135 70,135" fill="#1e293b"/>
+                            <polygon points="155,68 195,82 245,95 170,108" fill="#334155"/>
+                            <polygon points="310,130 375,84 445,112 480,135 300,135" fill="#0f172a"/>
+                            <ellipse cx="760" cy="112" rx="78" ry="30" fill="#334155"/>
+                            <ellipse cx="752" cy="108" rx="60" ry="20" fill="#64748b"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="aq-export-bar">
+                    <button type="button" id="savePngBtn" class="btn-secondary">Snimi kao PNG</button>
+                    <button type="button" id="savePdfBtn" class="btn-secondary">Snimi kao PDF</button>
+                    <button type="button" id="openMailBtn" class="btn-secondary">Pošalji mailom</button>
+                    <span id="akvarijumPoruka" class="form-status"></span>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <div id="clearModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Očisti akvarijum?</h3>
+            <p>Svi dodani elementi sa scene će biti uklonjeni.</p>
+            <div class="app-modal-actions">
+                <button type="button" id="clearYesBtn" class="btn-danger">Očisti</button>
+                <button type="button" id="clearNoBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mailModal" class="app-modal">
+        <div class="app-modal-box">
+            <h3>Pošalji mailom</h3>
+            <p>Unesite e-mail adresu primaoca za slanje obavijesti o Akvarijumu.</p>
+            <input type="email" id="mailRecipientInput" placeholder="primjer@email.com">
+            <div class="app-modal-actions">
+                <button type="button" id="mailSendBtn" class="btn-primary">Pošalji</button>
+                <button type="button" id="mailCancelBtn" class="btn-secondary">Poništi</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>Internacionalna poslovno-informaciona akademija Tuzla — Web programiranje</p>
+    </footer>
+
+    <script>
+        var STORAGE_KEY = "ipi_akvarijum_scena_v2";
+
+        var sceneEl = document.getElementById("aquariumScene");
+        var counterEl = document.getElementById("aqCounter");
+        var porukaEl = document.getElementById("akvarijumPoruka");
+        var clearModal = document.getElementById("clearModal");
+        var mailModal = document.getElementById("mailModal");
+        var mailInput = document.getElementById("mailRecipientInput");
+
+        var POZADINE = [
+            "radial-gradient(circle at 65% 12%, rgba(96, 165, 250, 0.25) 0%, rgba(30, 58, 138, 0.62) 48%, #09132c 100%)",
+            "radial-gradient(circle at 50% 10%, rgba(248, 113, 113, 0.24) 0%, rgba(30, 58, 138, 0.65) 52%, #0f172a 100%)",
+            "radial-gradient(circle at 70% 15%, rgba(56, 189, 248, 0.3) 0%, rgba(29, 78, 216, 0.65) 55%, #0b1936 100%)"
+        ];
+        var bgIndex = 0;
+
+        var RIBE = {
+            betta: { naziv: "Betta", zona: "Površina", yMin: 35, yMax: 125, tijelo: "#ef4444", peraje: "#1d4ed8" },
+            neonka: { naziv: "Neonka", zona: "Površina", yMin: 40, yMax: 130, tijelo: "#38bdf8", peraje: "#dc2626" },
+            klaun: { naziv: "Klaun", zona: "Sredina", yMin: 155, yMax: 245, tijelo: "#f97316", peraje: "#ffffff" },
+            zlatna: { naziv: "Zlatna", zona: "Sredina", yMin: 160, yMax: 250, tijelo: "#fbbf24", peraje: "#dc2626" },
+            skalar: { naziv: "Skalar", zona: "Sredina", yMin: 165, yMax: 255, tijelo: "#e2e8f0", peraje: "#1e3a8a" },
+            som: { naziv: "Som", zona: "Dno", yMin: 300, yMax: 355, tijelo: "#64748b", peraje: "#1e293b" }
+        };
+
+        var DEKORACIJE = {
+            trava: { naziv: "Trava", y: 315 },
+            koral: { naziv: "Koral", y: 345 },
+            stijena: { naziv: "Stijena", y: 355 },
+            skoljka: { naziv: "Školjka", y: 375 }
+        };
+
+        var stanje = {
+            pozadina: POZADINE[0],
+            elementi: []
+        };
+
+        function sacuvaj() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stanje));
+            counterEl.textContent = stanje.elementi.length + " elemenata";
+        }
+
+        function svgRiba(vrsta) {
+            var r = RIBE[vrsta] || RIBE.klaun;
+            return (
+                '<svg width="78" height="44" viewBox="0 0 78 44" aria-hidden="true">' +
+                '<path d="M 22 22 L 5 8 L 9 22 L 5 36 Z" fill="' + r.peraje + '" stroke="#0f172a" stroke-width="1.8"/>' +
+                '<ellipse cx="43" cy="22" rx="22" ry="12" fill="' + r.tijelo + '" stroke="#0f172a" stroke-width="1.8"/>' +
+                '<path d="M 36 10 L 46 3 L 52 11 Z" fill="' + r.peraje + '" stroke="#0f172a" stroke-width="1.6"/>' +
+                '<circle cx="56" cy="19" r="3.2" fill="#ffffff"/>' +
+                '<circle cx="57" cy="19" r="1.5" fill="#0f172a"/>' +
+                '</svg>'
+            );
+        }
+
+        function svgDekor(vrsta) {
+            if (vrsta === "trava") {
+                return (
+                    '<svg width="68" height="96" viewBox="0 0 68 96" aria-hidden="true">' +
+                    '<path d="M 18 92 Q 6 58 20 20" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>' +
+                    '<path d="M 34 92 Q 48 50 32 10" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>' +
+                    '<path d="M 50 92 Q 62 60 48 28" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>' +
+                    '</svg>'
+                );
+            }
+            if (vrsta === "koral") {
+                return (
+                    '<svg width="72" height="62" viewBox="0 0 72 62" aria-hidden="true">' +
+                    '<path d="M 14 56 L 14 26 M 14 38 L 6 28 M 14 34 L 22 24" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>' +
+                    '<path d="M 36 56 L 36 16 M 36 30 L 26 18 M 36 26 L 46 16" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/>' +
+                    '<path d="M 56 56 L 56 28 M 56 40 L 48 30 M 56 36 L 64 26" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/>' +
+                    '</svg>'
+                );
+            }
+            if (vrsta === "stijena") {
+                return (
+                    '<svg width="84" height="54" viewBox="0 0 84 54" aria-hidden="true">' +
+                    '<polygon points="10,48 24,14 52,10 74,34 68,48" fill="#334155" stroke="#0f172a" stroke-width="2"/>' +
+                    '<polygon points="52,10 74,34 46,36" fill="#64748b"/>' +
+                    '</svg>'
+                );
+            }
+            return (
+                '<svg width="64" height="46" viewBox="0 0 64 46" aria-hidden="true">' +
+                '<path d="M 10 36 Q 8 10 32 10 Q 56 10 54 36 Z" fill="#f87171" stroke="#0f172a" stroke-width="2"/>' +
+                '<line x1="32" y1="36" x2="20" y2="14" stroke="#0f172a" stroke-width="1.5"/>' +
+                '<line x1="32" y1="36" x2="32" y2="11" stroke="#0f172a" stroke-width="1.5"/>' +
+                '<line x1="32" y1="36" x2="44" y2="14" stroke="#0f172a" stroke-width="1.5"/>' +
+                '</svg>'
+            );
+        }
+
+        function omoguciVucenje(el, item) {
+            var vuceSe = false;
+            var dx = 0;
+            var dy = 0;
+
+            el.addEventListener("pointerdown", function(e) {
+                if (e.target.classList.contains("aq-item-del")) return;
+                vuceSe = true;
+                var r = el.getBoundingClientRect();
+                dx = e.clientX - r.left;
+                dy = e.clientY - r.top;
+                el.setPointerCapture(e.pointerId);
+            });
+
+            el.addEventListener("pointermove", function(e) {
+                if (!vuceSe) return;
+                var sRect = sceneEl.getBoundingClientRect();
+                var maxX = Math.max(20, sRect.width - el.offsetWidth - 20);
+                var maxY = Math.max(20, sRect.height - el.offsetHeight - 25);
+
+                var nx = Math.max(20, Math.min(maxX, e.clientX - sRect.left - dx));
+                var ny = Math.max(20, Math.min(maxY, e.clientY - sRect.top - dy));
+
+                el.style.left = nx + "px";
+                el.style.top = ny + "px";
+                item.x = nx;
+                item.y = ny;
+            });
+
+            el.addEventListener("pointerup", function() {
+                if (!vuceSe) return;
+                vuceSe = false;
+                sacuvaj();
+            });
+        }
+
+        function iscrtajScenu() {
+            sceneEl.style.background = stanje.pozadina;
+            sceneEl.querySelectorAll(".aq-item").forEach(function(n) { n.remove(); });
+
+            stanje.elementi.forEach(function(item, idx) {
+                var box = document.createElement("div");
+                box.className = "aq-item";
+                box.style.left = (item.x || 120) + "px";
+                box.style.top = (item.y || 140) + "px";
+                box.dataset.index = idx;
+
+                var del = document.createElement("button");
+                del.type = "button";
+                del.className = "aq-item-del";
+                del.textContent = "×";
+                del.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    stanje.elementi.splice(idx, 1);
+                    sacuvaj();
+                    iscrtajScenu();
+                });
+                box.appendChild(del);
+
+                var art = document.createElement("div");
+                var lbl = document.createElement("span");
+                lbl.className = "aq-item-label";
+
+                if (item.tip === "riba") {
+                    var r = RIBE[item.vrsta] || RIBE.klaun;
+                    art.innerHTML = svgRiba(item.vrsta);
+                    lbl.textContent = r.naziv + " · " + r.zona;
+                } else {
+                    var d = DEKORACIJE[item.vrsta] || DEKORACIJE.trava;
+                    art.innerHTML = svgDekor(item.vrsta);
+                    lbl.textContent = d.naziv;
+                }
+
+                box.appendChild(art);
+                box.appendChild(lbl);
+                omoguciVucenje(box, item);
+                sceneEl.appendChild(box);
+            });
+
+            counterEl.textContent = stanje.elementi.length + " elemenata";
+        }
+
+        function ucitaj() {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                stanje = JSON.parse(raw);
+            } else {
+                stanje = {
+                    pozadina: POZADINE[0],
+                    elementi: [
+                        { tip: "riba", vrsta: "betta", x: 260, y: 85, dir: 1 },
+                        { tip: "riba", vrsta: "klaun", x: 520, y: 190, dir: -1 },
+                        { tip: "riba", vrsta: "som", x: 380, y: 335, dir: 1 },
+                        { tip: "dekor", vrsta: "trava", x: 115, y: 295 },
+                        { tip: "dekor", vrsta: "koral", x: 640, y: 335 },
+                        { tip: "dekor", vrsta: "skoljka", x: 485, y: 375 }
+                    ]
+                };
+                sacuvaj();
+            }
+            iscrtajScenu();
+        }
+
+        function pokreniMjehurice() {
+            for (var i = 0; i < 14; i++) {
+                var b = document.createElement("div");
+                b.className = "aq-bubble";
+                var s = 6 + (i % 8);
+                b.style.width = s + "px";
+                b.style.height = s + "px";
+                b.style.left = (14 + i * 6.5) + "%";
+                b.style.bottom = "85px";
+                b.style.animationDuration = (4.5 + (i % 4) * 1.2) + "s";
+                b.style.animationDelay = (i * 0.4) + "s";
+                sceneEl.appendChild(b);
+            }
+        }
+
+        setInterval(function() {
+            sceneEl.querySelectorAll(".aq-item").forEach(function(el) {
+                var idx = parseInt(el.dataset.index, 10);
+                var item = stanje.elementi[idx];
+                if (!item || item.tip !== "riba") return;
+                if (el.matches(":active")) return;
+
+                var r = RIBE[item.vrsta] || RIBE.klaun;
+                var maxW = Math.max(220, sceneEl.clientWidth - 110);
+                var dir = item.dir || 1;
+                var nx = (item.x || 120) + dir * 4;
+
+                if (nx >= maxW) {
+                    nx = maxW;
+                    dir = -1;
+                } else if (nx <= 70) {
+                    nx = 70;
+                    dir = 1;
+                }
+
+                var ny = item.y || r.yMin;
+                if (ny < r.yMin) ny = r.yMin;
+                if (ny > r.yMax) ny = r.yMax;
+
+                item.x = nx;
+                item.y = ny;
+                item.dir = dir;
+
+                el.style.left = nx + "px";
+                el.style.top = ny + "px";
+                var svg = el.querySelector("svg");
+                if (svg) {
+                    svg.style.transform = dir === -1 ? "scaleX(-1)" : "scaleX(1)";
+                }
+            });
+        }, 90);
+
+        function dodajKonkretnuRibu(vrsta) {
+            var r = RIBE[vrsta] || RIBE.klaun;
+            var maxW = Math.max(200, sceneEl.clientWidth - 140);
+            var nx = 80 + Math.floor(Math.random() * maxW);
+            var ny = r.yMin + Math.floor(Math.random() * Math.max(10, r.yMax - r.yMin));
+            stanje.elementi.push({ tip: "riba", vrsta: vrsta, x: nx, y: ny, dir: 1 });
+            sacuvaj();
+            iscrtajScenu();
+            porukaEl.textContent = "Dodana riba: " + r.naziv + " (" + r.zona + ").";
+        }
+
+        function dodajKonkretnuDekoraciju(vrsta) {
+            var d = DEKORACIJE[vrsta] || DEKORACIJE.trava;
+            var maxW = Math.max(200, sceneEl.clientWidth - 140);
+            var nx = 80 + Math.floor(Math.random() * maxW);
+            stanje.elementi.push({ tip: "dekor", vrsta: vrsta, x: nx, y: d.y });
+            sacuvaj();
+            iscrtajScenu();
+            porukaEl.textContent = "Dodana dekoracija: " + d.naziv + ".";
+        }
+
+        function nahrani() {
+            for (var i = 0; i < 16; i++) {
+                var f = document.createElement("div");
+                f.className = "aq-food";
+                var sx = 90 + Math.random() * Math.max(140, sceneEl.clientWidth - 180);
+                var sy = 20 + Math.random() * 45;
+                f.style.left = sx + "px";
+                f.style.top = sy + "px";
+                sceneEl.appendChild(f);
+
+                (function(mrvica, yP) {
+                    var t = setInterval(function() {
+                        yP += 5;
+                        mrvica.style.top = yP + "px";
+                        if (yP >= sceneEl.clientHeight - 65) {
+                            clearInterval(t);
+                            mrvica.remove();
+                        }
+                    }, 60);
+                })(f, sy);
+            }
+            porukaEl.textContent = "Hrana je dodana u akvarijum.";
+        }
+
+        function promijeniPozadinu() {
+            bgIndex = (bgIndex + 1) % POZADINE.length;
+            stanje.pozadina = POZADINE[bgIndex];
+            sacuvaj();
+            iscrtajScenu();
+            porukaEl.textContent = "Promijenjena nijansa vode.";
+        }
+
+        document.getElementById("addFishBtn").addEventListener("click", function() {
+            dodajKonkretnuRibu(document.getElementById("fishSelect").value);
+        });
+
+        document.getElementById("addDecorBtn").addEventListener("click", function() {
+            dodajKonkretnuDekoraciju(document.getElementById("decorSelect").value);
+        });
+
+        document.getElementById("hudAddFish").addEventListener("click", function() {
+            var kljucevi = Object.keys(RIBE);
+            dodajKonkretnuRibu(kljucevi[Math.floor(Math.random() * kljucevi.length)]);
+        });
+
+        document.getElementById("hudAddDecor").addEventListener("click", function() {
+            var kljucevi = Object.keys(DEKORACIJE);
+            dodajKonkretnuDekoraciju(kljucevi[Math.floor(Math.random() * kljucevi.length)]);
+        });
+
+        document.getElementById("hudFeed").addEventListener("click", nahrani);
+        document.getElementById("feedBtn").addEventListener("click", nahrani);
+        document.getElementById("hudBg").addEventListener("click", promijeniPozadinu);
+        document.getElementById("cycleBgBtn").addEventListener("click", promijeniPozadinu);
+
+        document.getElementById("waterPicker").addEventListener("input", function() {
+            var hex = this.value;
+            stanje.pozadina = "linear-gradient(180deg, " + hex + " 0%, #09132c 100%)";
+            sacuvaj();
+            iscrtajScenu();
+        });
+
+        function otvoriBrisanje() {
+            clearModal.classList.add("open");
+        }
+
+        document.getElementById("clearBtn").addEventListener("click", otvoriBrisanje);
+        document.getElementById("hudClear").addEventListener("click", otvoriBrisanje);
+
+        document.getElementById("clearNoBtn").addEventListener("click", function() {
+            clearModal.classList.remove("open");
+        });
+
+        document.getElementById("clearYesBtn").addEventListener("click", function() {
+            stanje.elementi = [];
+            sacuvaj();
+            iscrtajScenu();
+            clearModal.classList.remove("open");
+            porukaEl.textContent = "Akvarijum je očišćen.";
+        });
+
+        document.getElementById("savePngBtn").addEventListener("click", function() {
+            var meta = document.getElementById("aquariumCaptureArea");
+            html2canvas(meta).then(function(canvas) {
+                var link = document.createElement("a");
+                link.download = "akvarijum.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                porukaEl.textContent = "Akvarijum je snimljen kao PNG.";
+            });
+        });
+
+        document.getElementById("savePdfBtn").addEventListener("click", function() {
+            var meta = document.getElementById("aquariumCaptureArea");
+            html2canvas(meta).then(function(canvas) {
+                var imgData = canvas.toDataURL("image/png");
+                var jsPDFConstructor = window.jspdf.jsPDF;
+                var pdf = new jsPDFConstructor("l", "mm", "a4");
+                var pageWidth = pdf.internal.pageSize.getWidth() - 20;
+                var pageHeight = (canvas.height * pageWidth) / canvas.width;
+                pdf.addImage(imgData, "PNG", 10, 14, pageWidth, pageHeight);
+                pdf.save("akvarijum.pdf");
+                porukaEl.textContent = "Akvarijum je snimljen kao PDF.";
+            });
+        });
+
+        document.getElementById("openMailBtn").addEventListener("click", function() {
+            mailInput.value = "";
+            mailModal.classList.add("open");
+            mailInput.focus();
+        });
+
+        document.getElementById("mailCancelBtn").addEventListener("click", function() {
+            mailModal.classList.remove("open");
+        });
+
+        document.getElementById("mailSendBtn").addEventListener("click", function() {
+            var primalac = mailInput.value.trim();
+            if (!primalac) return;
+
+            var subject = "Interaktivni Akvarijum - IPI Akademija";
+            var body = "Pozdrav,\n\nSaljem pregled Akvarijuma (IPI Akademija Tuzla). Broj elemenata: " + stanje.elementi.length + ".";
+            var gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" +
+                encodeURIComponent(primalac) +
+                "&su=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            window.location.href = "mailto:" + encodeURIComponent(primalac) +
+                "?subject=" + encodeURIComponent(subject) +
+                "&body=" + encodeURIComponent(body);
+
+            mailModal.classList.remove("open");
+            porukaEl.textContent = "Otvoren mail link za: " + primalac;
+        });
+
+        pokreniMjehurice();
+        ucitaj();
+    </script>
+</body>
+</html>
